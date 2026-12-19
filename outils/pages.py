@@ -77,7 +77,7 @@ MODELE = (RACINE / 'outils' / 'page.html').read_text(encoding='utf-8')
 
 def page(titre, description, indexer):
     remplacements = {
-        '{{CSP}}': html.escape(CSP),
+        '{{CSP}}': html.escape(CSP, quote=False).replace('"', '&quot;'),
         '{{BASE}}': html.escape(BASE),
         '{{TITRE}}': html.escape(titre),
         '{{DESCRIPTION}}': html.escape(description),
