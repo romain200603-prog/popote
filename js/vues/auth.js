@@ -132,7 +132,7 @@ export function oubli(el) {
     const email = el.querySelector('#email').value.trim();
     if (!email) return message(el, 'Entre ton adresse e-mail.');
     attendre(el, true);
-    const { error } = await supa.auth.resetPasswordForEmail(email, { redirectTo: adresse('/nouveau-mot-de-passe') });
+    const { error } = await supa.auth.resetPasswordForEmail(email, { redirectTo: adresse('/nouveau-mot-de-passe/') });
     attendre(el, false);
     if (error) return message(el, traduire(error));
     message(el, 'Si un compte existe avec cette adresse, un lien vient de partir. Pense à regarder dans les indésirables.', true);
