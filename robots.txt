@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /popote/favoris
+Disallow: /popote/compte
+Disallow: /popote/economies
+Disallow: /popote/connexion
+Disallow: /popote/inscription
+Disallow: /popote/mot-de-passe-oublie
+Disallow: /popote/nouveau-mot-de-passe
+Disallow: /popote/admin
