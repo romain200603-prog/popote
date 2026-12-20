@@ -19,7 +19,7 @@ const messageBase = err => (err?.code === '23505' ? 'Une autre semaine commence 
 // ---------------------------------------------------------------- Liste des semaines
 export async function semaines(el) {
   if (!etat.admin) return reserve(el);
-  document.title = 'Espace admin · Popote';
+  document.title = 'Espace admin · PopoteMenu';
   el.innerHTML = `<div class="w page">
     <div class="tete"><p class="kick">Espace admin</p><h1 tabindex="-1">Les semaines</h1>
     <p class="sub">Une semaine en brouillon n’est visible que par toi. Une fois publiée, tout le monde la voit : le site montre la semaine en cours, ou la prochaine.</p></div>
@@ -95,7 +95,7 @@ export async function editeur(el, ctx) {
   if (error || !data) { el.innerHTML = vide('Semaine introuvable', error ? traduire(error) : 'Elle a peut-être été supprimée.', '<a class="btn" href="admin">Toutes les semaines</a>'); return; }
   const S = { ...data, contenu: normaliser(structuredClone(data.contenu)) };
   let modifie = false;
-  document.title = `Semaine du ${fmtDate(S.debut, { day: 'numeric', month: 'long' })} · Admin Popote`;
+  document.title = `Semaine du ${fmtDate(S.debut, { day: 'numeric', month: 'long' })} · Admin PopoteMenu`;
 
   const etatSauve = txt => { const n = el.querySelector('#etat-sauve'); if (n) n.textContent = txt; };
   const marquer = () => { modifie = true; etatSauve('Modifications non enregistrées'); };

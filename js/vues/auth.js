@@ -34,7 +34,7 @@ function attendre(el, oui) {
 
 // ---------------------------------------------------------------- Connexion
 export function connexion(el, ctx) {
-  document.title = 'Connexion · Popote';
+  document.title = 'Connexion · PopoteMenu';
   if (etat.user) return naviguer(retour(ctx), { remplacer: true });
   el.innerHTML = carte('Connexion', 'Retrouve ta liste, tes favoris et tes économies.', `
     <form class="form" novalidate>
@@ -80,9 +80,9 @@ function ajouterRenvoi(el, email) {
 
 // ---------------------------------------------------------------- Inscription
 export function inscription(el, ctx) {
-  document.title = 'Créer un compte · Popote';
+  document.title = 'Créer un compte · PopoteMenu';
   if (etat.user) return naviguer('/compte', { remplacer: true });
-  el.innerHTML = carte('Créer un compte', 'Gratuit. Ta liste te suit sur tous tes appareils, tes favoris restent, et Popote compte ce que tu économises.', `
+  el.innerHTML = carte('Créer un compte', 'Gratuit. Ta liste te suit sur tous tes appareils, tes favoris restent, et PopoteMenu compte ce que tu économises.', `
     <form class="form" novalidate>
       <div class="champ"><label for="prenom">Prénom</label><input id="prenom" type="text" autocomplete="given-name" maxlength="60"></div>
       <div class="champ"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
@@ -107,12 +107,12 @@ export function inscription(el, ctx) {
     if (error) { attendre(el, false); return message(el, traduire(error)); }
     if (data.session) {
       await definirUtilisateur(data.user);
-      toast('Bienvenue sur Popote !');
+      toast('Bienvenue sur PopoteMenu !');
       return naviguer(retour(ctx), { remplacer: true });
     }
     // Confirmation par e-mail demandée par Supabase
     el.innerHTML = carte('Vérifie ta boîte mail', '', `<div class="boite">
-      <p>On vient d’envoyer un lien à <b>${esc(email)}</b>. Clique dessus pour activer ton compte : tu arriveras directement sur Popote.</p>
+      <p>On vient d’envoyer un lien à <b>${esc(email)}</b>. Clique dessus pour activer ton compte : tu arriveras directement sur PopoteMenu.</p>
       <p class="note">Rien reçu après quelques minutes ? Regarde dans les courriers indésirables.</p></div>`,
       '<a class="lien" href="./">Revenir au menu</a>');
   };
@@ -120,7 +120,7 @@ export function inscription(el, ctx) {
 
 // ---------------------------------------------------------------- Mot de passe oublié
 export function oubli(el) {
-  document.title = 'Mot de passe oublié · Popote';
+  document.title = 'Mot de passe oublié · PopoteMenu';
   el.innerHTML = carte('Mot de passe oublié', 'Entre ton adresse : tu recevras un lien pour en choisir un nouveau.', `
     <form class="form" novalidate>
       <div class="champ"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
@@ -141,7 +141,7 @@ export function oubli(el) {
 
 // ---------------------------------------------------------------- Nouveau mot de passe
 export function nouveauMdp(el) {
-  document.title = 'Nouveau mot de passe · Popote';
+  document.title = 'Nouveau mot de passe · PopoteMenu';
   if (!etat.user) {
     el.innerHTML = carte('Lien expiré', 'Ce lien n’est plus valable, ou tu n’es pas connecté.', '<a class="btn" href="mot-de-passe-oublie">Recevoir un nouveau lien</a>');
     return;

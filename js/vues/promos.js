@@ -4,7 +4,7 @@ import { enPromo, pct, RAYONS } from '../calc.js';
 import { esc, euros, periode, cap, vide, NB } from '../ui.js';
 
 export function promos(el) {
-  document.title = 'Les promos de la semaine · Popote';
+  document.title = 'Les promos de la semaine · PopoteMenu';
   const s = etat.semaine;
   if (!s) { el.innerHTML = vide('Pas encore de promos', 'Les promos apparaîtront avec le prochain menu.'); return; }
   const c = s.contenu;

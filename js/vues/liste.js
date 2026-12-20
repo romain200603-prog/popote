@@ -4,7 +4,7 @@ import { totaux, placard, base, RAYONS } from '../calc.js';
 import { esc, euros, periode, stepper, ICO, vide, toast, traduire, arrondi, fmtDate, pluriel } from '../ui.js';
 
 export function liste(el, ctx) {
-  document.title = 'Ta liste de courses · Popote';
+  document.title = 'Ta liste de courses · PopoteMenu';
   const s = etat.semaine;
   if (!s) { el.innerHTML = vide('Pas encore de liste', 'Ta liste apparaîtra dès que le menu de la semaine sera publié.'); return; }
   const c = s.contenu;
@@ -34,11 +34,11 @@ export function liste(el, ctx) {
 
   let fin;
   if (!etat.user) {
-    fin = `<div class="boite fin-courses"><h2>Suis tes économies</h2><p class="note">Avec un compte gratuit, Popote garde le total de ce que tu économises chaque semaine.</p><a class="btn" href="inscription">Créer mon compte</a></div>`;
+    fin = `<div class="boite fin-courses"><h2>Suis tes économies</h2><p class="note">Avec un compte gratuit, PopoteMenu garde le total de ce que tu économises chaque semaine.</p><a class="btn" href="inscription">Créer mon compte</a></div>`;
   } else if (L.terminee_le) {
     fin = `<div class="boite fin-courses"><h2>Courses terminées</h2><p>Le ${esc(fmtDate(L.terminee_le.slice(0, 10), { day: 'numeric', month: 'long' }))}, avec ${euros(L.economie)} économisés. <a class="lien" href="economies">Voir mes économies</a></p><button type="button" class="btn sec" data-act="rouvrir">Annuler</button></div>`;
   } else {
-    fin = `<div class="boite fin-courses"><h2>Courses faites ?</h2><p class="note">Popote enregistre ce que tu as économisé cette semaine.</p><button type="button" class="btn" data-act="terminer" data-k="terminer">J’ai fini mes courses</button></div>`;
+    fin = `<div class="boite fin-courses"><h2>Courses faites ?</h2><p class="note">PopoteMenu enregistre ce que tu as économisé cette semaine.</p><button type="button" class="btn" data-act="terminer" data-k="terminer">J’ai fini mes courses</button></div>`;
   }
 
   el.innerHTML = `<div class="w page">

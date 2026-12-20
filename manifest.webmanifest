@@ -1,6 +1,6 @@
 {
-  "name": "Popote",
-  "short_name": "Popote",
+  "name": "PopoteMenu",
+  "short_name": "PopoteMenu",
   "description": "Chaque semaine, cinq dîners construits avec les promos du supermarché : les recettes, le prix par personne et la liste de courses, rangée par rayon.",
   "lang": "fr",
   "start_url": "/popote/",

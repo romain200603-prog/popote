@@ -13,7 +13,7 @@ export function recette(el, ctx) {
   if (p) return fiche(el, ctx, c, p);
   const f = etat.favoris.get(id);
   if (f) return fiche(el, ctx, null, f);
-  document.title = 'Recette introuvable · Popote';
+  document.title = 'Recette introuvable · PopoteMenu';
   el.innerHTML = vide('Recette introuvable', 'Ce plat n’est pas au menu cette semaine.', '<a class="btn" href="./">Voir le menu de la semaine</a>');
 }
 
@@ -26,7 +26,7 @@ function fiche(el, ctx, c, p) {
   const retire = auMenu && L.retires.includes(p.id);
   const fav = etat.favoris.has(p.id);
   const alerte = contient(p, etat.profil?.exclusions || []);
-  document.title = `${p.nom} · Popote`;
+  document.title = `${p.nom} · PopoteMenu`;
 
   const ingredients = (p.ingredients || []).map(i => {
     const a = A[i.article];

@@ -163,7 +163,7 @@ async function demarrer() {
     return aller('/connexion', { remplacer: true });
   }
   if (lien.type === 'recovery') return aller('/nouveau-mot-de-passe', { remplacer: true });
-  if (lien.type === 'signup' && etat.user) toast('Ton adresse est confirmée. Bienvenue sur Popote !');
+  if (lien.type === 'signup' && etat.user) toast('Ton adresse est confirmée. Bienvenue sur PopoteMenu !');
   await afficher();
 }
 

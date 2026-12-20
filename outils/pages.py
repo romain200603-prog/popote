@@ -47,29 +47,29 @@ CSP = '; '.join([
     "object-src 'none'",
 ])
 
-ACCUEIL = ('Popote · Le menu de la semaine selon les promos',
+ACCUEIL = ('PopoteMenu · Le menu de la semaine selon les promos',
            'Chaque semaine, cinq dîners construits avec les promos du supermarché : les recettes, '
            'le prix par personne et la liste de courses, rangée par rayon.')
 
 # dossier : (titre, description, à indexer par les moteurs de recherche)
 PAGES = {
     '': (*ACCUEIL, True),
-    'promos': ('Les promos de la semaine · Popote',
+    'promos': ('Les promos de la semaine · PopoteMenu',
                'Les promos de la semaine relevées en magasin, et les dîners où elles servent.', True),
-    'liste': ('Ma liste de courses · Popote',
+    'liste': ('Ma liste de courses · PopoteMenu',
               'La liste de courses des dîners de la semaine, rangée par rayon, avec le prix de chaque article.', True),
-    'favoris': ('Mes favoris · Popote', 'Les recettes que tu as gardées.', False),
-    'compte': ('Mon compte · Popote', 'Ton compte Popote.', False),
-    'economies': ('Mes économies · Popote', 'Ce que tu as économisé grâce aux promos, semaine après semaine.', False),
-    'connexion': ('Connexion · Popote', 'Connecte-toi à Popote.', False),
-    'inscription': ('Créer un compte · Popote', 'Crée ton compte Popote, gratuit.', False),
-    'mot-de-passe-oublie': ('Mot de passe oublié · Popote', 'Reçois un lien pour choisir un nouveau mot de passe.', False),
-    'nouveau-mot-de-passe': ('Nouveau mot de passe · Popote', 'Choisis un nouveau mot de passe.', False),
-    'prix': ('D’où viennent les prix · Popote', 'Comment les promos sont relevées chaque semaine.', True),
-    'mentions-legales': ('Mentions légales · Popote', 'Mentions légales de Popote.', True),
-    'confidentialite': ('Politique de confidentialité · Popote', 'Comment Popote utilise tes données.', True),
-    'conditions': ('Conditions d’utilisation · Popote', 'Les conditions d’utilisation de Popote.', True),
-    'admin': ('Espace admin · Popote', 'Espace réservé à l’équipe de Popote.', False),
+    'favoris': ('Mes favoris · PopoteMenu', 'Les recettes que tu as gardées.', False),
+    'compte': ('Mon compte · PopoteMenu', 'Ton compte PopoteMenu.', False),
+    'economies': ('Mes économies · PopoteMenu', 'Ce que tu as économisé grâce aux promos, semaine après semaine.', False),
+    'connexion': ('Connexion · PopoteMenu', 'Connecte-toi à PopoteMenu.', False),
+    'inscription': ('Créer un compte · PopoteMenu', 'Crée ton compte PopoteMenu, gratuit.', False),
+    'mot-de-passe-oublie': ('Mot de passe oublié · PopoteMenu', 'Reçois un lien pour choisir un nouveau mot de passe.', False),
+    'nouveau-mot-de-passe': ('Nouveau mot de passe · PopoteMenu', 'Choisis un nouveau mot de passe.', False),
+    'prix': ('D’où viennent les prix · PopoteMenu', 'Comment les promos sont relevées chaque semaine.', True),
+    'mentions-legales': ('Mentions légales · PopoteMenu', 'Mentions légales de PopoteMenu.', True),
+    'confidentialite': ('Politique de confidentialité · PopoteMenu', 'Comment PopoteMenu utilise tes données.', True),
+    'conditions': ('Conditions d’utilisation · PopoteMenu', 'Les conditions d’utilisation de PopoteMenu.', True),
+    'admin': ('Espace admin · PopoteMenu', 'Espace réservé à l’équipe de PopoteMenu.', False),
 }
 
 MODELE = (RACINE / 'outils' / 'page.html').read_text(encoding='utf-8')
@@ -104,8 +104,8 @@ for dossier, (titre, description, indexer) in PAGES.items():
 ecrire(RACINE / '404.html', page(*ACCUEIL, False))
 
 manifeste = {
-    'name': 'Popote',
-    'short_name': 'Popote',
+    'name': 'PopoteMenu',
+    'short_name': 'PopoteMenu',
     'description': ACCUEIL[1],
     'lang': 'fr',
     'start_url': BASE,
