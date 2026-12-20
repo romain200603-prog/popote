@@ -67,6 +67,7 @@ Le prospectus Lidl change le jeudi et vaut jusqu'au mercredi.
 1. Relève les promos dans le prospectus papier ou en magasin (jamais sur lidl.fr ni l'appli Lidl).
 2. Sur le site : **Admin → Nouvelle semaine**. Elle reprend la semaine précédente, décalée de sept jours.
 3. Mets à jour les prix et les dîners, indique la date du relevé. Le bloc **Contrôle avant publication** doit être sans erreur.
+   Les **repas du midi** et les **plats de rechange** sont facultatifs : seule l'app iPhone les montre (les midis à ceux qui les ont choisis, les rechanges pour remplacer un dîner). Le site reste aux dîners.
 4. **Publier**. Le site montre la semaine en cours, ou la prochaine si elle est déjà publiée.
 
 Tu peux aussi demander à Claude de préparer la semaine en JSON à partir de ton relevé, puis la coller dans **Importer ou exporter en JSON** en bas de l'éditeur.

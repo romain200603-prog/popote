@@ -96,15 +96,21 @@ export function valider(c, debut, fin) {
     if (a.prix_normal != null && !(Number(a.prix_normal) > Number(a.prix)))
       alertes.push(`« ${nom} » : le prix normal n’est pas plus élevé que le prix promo, il ne comptera pas comme promo.`);
   });
+  // Dîners, midis (facultatifs, lus par l'app seulement) et plats de rechange (sans jour).
+  const midis = Array.isArray(c.midis) ? c.midis : [];
+  const rechanges = Array.isArray(c.rechanges) ? c.rechanges : [];
   const ids = new Set();
-  c.plats.forEach((p, k) => {
-    const nom = p.nom || `le dîner ${k + 1}`;
-    if (!p.nom) erreurs.push(`Le dîner ${k + 1} n’a pas de nom.`);
+  const joursMidis = new Set();
+  const controler = (sorte, avecJour) => (p, k) => {
+    const nom = p.nom || `${sorte} ${k + 1}`;
+    if (!p.nom) erreurs.push(`${sorte.charAt(0).toUpperCase() + sorte.slice(1)} ${k + 1} n’a pas de nom.`);
     if (!p.id) erreurs.push(`« ${nom} » n’a pas d’identifiant.`);
-    else if (ids.has(p.id)) erreurs.push(`Deux dîners ont le même identifiant « ${p.id} ».`);
+    else if (ids.has(p.id)) erreurs.push(`Deux plats de la semaine ont le même identifiant « ${p.id} ».`);
     else ids.add(p.id);
-    if (!p.jour) erreurs.push(`« ${nom} » : le jour manque.`);
-    else if (debut && fin && (p.jour < debut || p.jour > fin)) erreurs.push(`« ${nom} » : le jour tombe en dehors de la semaine.`);
+    if (avecJour) {
+      if (!p.jour) erreurs.push(`« ${nom} » : le jour manque.`);
+      else if (debut && fin && (p.jour < debut || p.jour > fin)) erreurs.push(`« ${nom} » : le jour tombe en dehors de la semaine.`);
+    }
     if (!(Number(p.minutes) > 0)) alertes.push(`« ${nom} » : le temps de préparation manque.`);
     if (!(p.ingredients || []).length) erreurs.push(`« ${nom} » n’a aucun ingrédient.`);
     (p.ingredients || []).forEach((i, j) => {
@@ -114,9 +120,17 @@ export function valider(c, debut, fin) {
       if (!(Number(i.part) > 0 && Number(i.part) <= 10)) erreurs.push(`« ${nom} », ingrédient ${j + 1} : la part du paquet doit être entre 0 et 10.`);
     });
     if (!(p.etapes || []).length) alertes.push(`« ${nom} » n’a pas d’étapes de préparation.`);
-  });
+  };
+  c.plats.forEach(controler('le dîner', true));
+  midis.forEach(controler('le midi', true));
+  rechanges.forEach(controler('le plat de rechange', false));
+  for (const m of midis) {
+    if (!m.jour) continue;
+    if (joursMidis.has(m.jour)) erreurs.push(`« ${m.nom || 'Un midi'} » tombe le même jour qu’un autre midi : un seul midi par jour.`);
+    joursMidis.add(m.jour);
+  }
   if (c.plats.length !== 5) alertes.push(`La semaine compte ${c.plats.length} dîner${c.plats.length > 1 ? 's' : ''} au lieu de 5.`);
-  const U = usages(c);
+  const U = usages({ plats: [...c.plats, ...midis, ...rechanges] });
   const hors = c.articles.filter(a => !(U[a.id] > 0)).length;
   if (hors) alertes.push(`${hors} article${hors > 1 ? 's' : ''} hors menu : visible${hors > 1 ? 's' : ''} seulement dans les promos.`);
   return { erreurs, alertes };

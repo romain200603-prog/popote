@@ -1,4 +1,4 @@
-// Espace admin : liste des semaines, éditeur des promos et des dîners, publication.
+// Espace admin : liste des semaines, éditeur des promos et des plats (dîners, midis, rechanges), publication.
 import { supa } from '../supa.js';
 import { etat, chargerSemaine, chargerListe } from '../store.js';
 import { valider, totaux, prixParPersonne, UNITES, RAYONS, platsTries } from '../calc.js';
@@ -6,10 +6,23 @@ import { esc, euros, toast, confirmer, traduire, nombre, slug, ajouterJours, dat
 import { naviguer, surQuitter } from '../nav.js';
 import { reserve } from './pages.js';
 
-const IMAGES = ['assiette', 'bolo', 'curry', 'hachis', 'penne', 'poulet', 'quiche', 'riz', 'tortilla'];
+const IMAGES = ['assiette', 'bolo', 'carbonara', 'curry', 'hachis', 'omelette', 'penne', 'penne-tomate', 'poulet', 'quiche', 'riz', 'salade-riz', 'tortilla', 'veloute'];
 const TEINTES = { '#FFE1D6': 'Saumon', '#FBE7C6': 'Abricot', '#F1E7C8': 'Blé', '#E2EFD9': 'Vert', '#DCEBEA': 'Menthe', '#E6E1F5': 'Lavande', '#F2F4EF': 'Gris' };
 const TAGS = { porc: 'Porc', boeuf: 'Bœuf', volaille: 'Volaille', poisson: 'Poisson' };
 const SOURCE = 'Prospectus papier et relevé en magasin';
+
+// Les trois sortes de plats d'une semaine. Le site ne montre que les dîners ; l'app iPhone lit aussi
+// les midis (pour ceux qui les ont choisis) et les plats de rechange (pour remplacer un dîner).
+const GROUPES = {
+  plats: { titre: 'Dîners', ce: 'ce dîner', nouveau: 'Nouveau dîner', nom: 'Nom du dîner', ajout: 'Ajouter un dîner', jour: true, accroche: false, minutes: 30 },
+  midis: { titre: 'Repas du midi', ce: 'ce midi', nouveau: 'Nouveau midi', nom: 'Nom du midi', ajout: 'Ajouter un midi', jour: true, accroche: true, minutes: 20,
+    note: 'Facultatifs. L’app les propose à ceux qui ont choisi les midis, les jours qu’ils ont choisis. Le site ne les montre pas. Un midi par jour au plus.' },
+  rechanges: { titre: 'Plats de rechange', ce: 'ce plat de rechange', nouveau: 'Nouveau plat de rechange', nom: 'Nom du plat', ajout: 'Ajouter un plat de rechange', jour: false, accroche: true, minutes: 30,
+    note: 'Facultatifs. Dans l’app, on peut remplacer un dîner par l’un d’eux. Ils n’ont pas de jour : ils prennent celui du dîner remplacé.' },
+};
+const SORTES = Object.keys(GROUPES);
+/** Tous les plats de la semaine, dîners, midis et rechanges. */
+const tousLesPlats = c => SORTES.flatMap(g => c[g] || []);
 
 const prochainJeudi = () => { const d = new Date(); d.setDate(d.getDate() + ((4 - d.getDay() + 7) % 7)); return versISO(d); };
 const virgule = n => (n == null || n === '' ? '' : String(n).replace('.', ','));
@@ -55,7 +68,7 @@ async function creer(liste) {
     contenu = structuredClone(data.contenu);
     contenu.exemple = false;
     contenu.releve = { date: null, source: contenu.releve?.source || SOURCE };
-    for (const p of contenu.plats || []) p.jour = ajouterJours(p.jour, ecart);
+    for (const p of [...(contenu.plats || []), ...(contenu.midis || [])]) p.jour = ajouterJours(p.jour, ecart);
   }
   const { data, error } = await supa.from('semaines')
     .insert({ enseigne: 'lidl', debut, fin: ajouterJours(debut, 6), statut: 'brouillon', contenu }).select('id').single();
@@ -75,13 +88,26 @@ function normaliser(c) {
     id: String(a.id || ''), nom: a.nom || '', format: a.format || '', rayon: a.rayon || RAYONS[0],
     prix: Number(a.prix) || 0, prix_normal: a.prix_normal == null || a.prix_normal === '' ? null : Number(a.prix_normal),
   }));
-  c.plats = (Array.isArray(c.plats) ? c.plats : []).map(p => ({
-    id: String(p.id || ''), jour: p.jour || '', nom: p.nom || '', minutes: Number(p.minutes) || 0,
+  for (const g of SORTES) c[g] = (Array.isArray(c[g]) ? c[g] : []).map(p => normaliserPlat(p, GROUPES[g].jour));
+  return c;
+}
+
+function normaliserPlat(p, avecJour) {
+  p = p && typeof p === 'object' ? p : {};
+  return {
+    id: String(p.id || ''), ...(avecJour ? { jour: p.jour || '' } : {}), nom: p.nom || '', minutes: Number(p.minutes) || 0,
     image: image(p.image), teinte: p.teinte || '#F2F4EF', tags: Array.isArray(p.tags) ? p.tags : [],
+    ...(p.accroche ? { accroche: String(p.accroche) } : {}),
     ingredients: (p.ingredients || []).map(i => ({ article: i.article || '', ...(i.nom ? { nom: i.nom } : {}), q: Number(i.q) || 0, u: UNITES.includes(i.u) ? i.u : 'g', part: Number(i.part) || 0 })),
     placard: Array.isArray(p.placard) ? p.placard : [], etapes: Array.isArray(p.etapes) ? p.etapes : [],
-  }));
-  return c;
+  };
+}
+
+/** Le contenu tel qu'il part dans la base : sans liste de midis ou de rechanges vide. */
+function aEnregistrer(c) {
+  const out = { ...c };
+  for (const g of ['midis', 'rechanges']) if (!out[g]?.length) delete out[g];
+  return out;
 }
 
 const unique = (base, pris) => { let id = base || 'element'; let k = 2; while (pris.has(id)) id = `${base}-${k++}`; return id; };
@@ -96,6 +122,12 @@ export async function editeur(el, ctx) {
   const S = { ...data, contenu: normaliser(structuredClone(data.contenu)) };
   let modifie = false;
   document.title = `Semaine du ${fmtDate(S.debut, { day: 'numeric', month: 'long' })} · Admin PopoteMenu`;
+
+  /** Premier jour de la semaine sans plat de ce groupe (pour un nouveau midi), sinon le premier jour. */
+  const jourLibre = s => {
+    for (let j = S.debut; j && j <= S.fin; j = ajouterJours(j, 1)) if (!S.contenu[s].some(p => p.jour === j)) return j;
+    return S.debut;
+  };
 
   const etatSauve = txt => { const n = el.querySelector('#etat-sauve'); if (n) n.textContent = txt; };
   const marquer = () => { modifie = true; etatSauve('Modifications non enregistrées'); };
@@ -112,33 +144,53 @@ export async function editeur(el, ctx) {
     <input type="text" inputmode="decimal" aria-label="Prix normal en euros, vide si pas en promo" placeholder="Normal €" data-f="articles.${i}.prix_normal" data-k="articles.${i}.prix_normal" value="${esc(virgule(a.prix_normal))}">
     <button type="button" class="x" data-act="suppr-art" data-i="${i}" aria-label="Supprimer l’article ${esc(a.nom || i + 1)}">×</button></div>`;
 
-  const ligneIng = (g, i, j) => `<div class="ing-l">
-    <select aria-label="Article de la semaine" data-f="plats.${i}.ingredients.${j}.article" data-k="plats.${i}.ingredients.${j}.article">${optArticles(g.article)}</select>
-    <input type="text" aria-label="Nom affiché dans la recette" placeholder="Nom affiché" data-f="plats.${i}.ingredients.${j}.nom" data-k="plats.${i}.ingredients.${j}.nom" value="${esc(g.nom || '')}">
-    <input type="text" inputmode="decimal" aria-label="Quantité" placeholder="Quantité" data-f="plats.${i}.ingredients.${j}.q" data-k="plats.${i}.ingredients.${j}.q" value="${esc(virgule(g.q || ''))}">
-    <select aria-label="Unité" data-f="plats.${i}.ingredients.${j}.u" data-k="plats.${i}.ingredients.${j}.u">${UNITES.map(u => `<option${u === g.u ? ' selected' : ''}>${u}</option>`).join('')}</select>
-    <input type="text" inputmode="decimal" aria-label="Part du paquet utilisée" placeholder="Part" data-f="plats.${i}.ingredients.${j}.part" data-k="plats.${i}.ingredients.${j}.part" value="${esc(virgule(g.part || ''))}">
-    <button type="button" class="x" data-act="suppr-ing" data-i="${i}" data-j="${j}" aria-label="Supprimer l’ingrédient">×</button></div>`;
+  const ligneIng = (s, g, i, j) => `<div class="ing-l">
+    <select aria-label="Article de la semaine" data-f="${s}.${i}.ingredients.${j}.article" data-k="${s}.${i}.ingredients.${j}.article">${optArticles(g.article)}</select>
+    <input type="text" aria-label="Nom affiché dans la recette" placeholder="Nom affiché" data-f="${s}.${i}.ingredients.${j}.nom" data-k="${s}.${i}.ingredients.${j}.nom" value="${esc(g.nom || '')}">
+    <input type="text" inputmode="decimal" aria-label="Quantité" placeholder="Quantité" data-f="${s}.${i}.ingredients.${j}.q" data-k="${s}.${i}.ingredients.${j}.q" value="${esc(virgule(g.q || ''))}">
+    <select aria-label="Unité" data-f="${s}.${i}.ingredients.${j}.u" data-k="${s}.${i}.ingredients.${j}.u">${UNITES.map(u => `<option${u === g.u ? ' selected' : ''}>${u}</option>`).join('')}</select>
+    <input type="text" inputmode="decimal" aria-label="Part du paquet utilisée" placeholder="Part" data-f="${s}.${i}.ingredients.${j}.part" data-k="${s}.${i}.ingredients.${j}.part" value="${esc(virgule(g.part || ''))}">
+    <button type="button" class="x" data-act="suppr-ing" data-g="${s}" data-i="${i}" data-j="${j}" aria-label="Supprimer l’ingrédient">×</button></div>`;
 
-  const blocPlat = (p, i) => `<div class="plat-ed">
-    <h3>${esc(p.nom || 'Nouveau dîner')}<button type="button" class="x" data-act="suppr-plat" data-i="${i}" aria-label="Supprimer ce dîner">×</button></h3>
+  const optImages = v => {
+    const connue = IMAGES.some(n => v === `img/plats/${n}.svg`);
+    return `${connue ? '' : `<option value="${esc(v)}" selected>Autre image</option>`}${IMAGES.map(n => `<option value="img/plats/${n}.svg"${v === `img/plats/${n}.svg` ? ' selected' : ''}>${n}</option>`).join('')}`;
+  };
+
+  const blocPlat = s => (p, i) => {
+    const G = GROUPES[s];
+    const k = `${s}.${i}`;
+    return `<div class="plat-ed">
+    <h3>${esc(p.nom || G.nouveau)}<button type="button" class="x" data-act="suppr-plat" data-g="${s}" data-i="${i}" aria-label="Supprimer ${G.ce}">×</button></h3>
     <div class="ed-grille">
-      ${champ('Nom du dîner', `plats.${i}.nom`, texte(`plats.${i}.nom`, p.nom))}
-      ${champ('Jour', `plats.${i}.jour`, `<input id="f-plats.${i}.jour" type="date" data-f="plats.${i}.jour" data-k="plats.${i}.jour" value="${esc(p.jour)}" min="${esc(S.debut)}" max="${esc(S.fin)}">`)}
-      ${champ('Minutes', `plats.${i}.minutes`, `<input id="f-plats.${i}.minutes" type="text" inputmode="numeric" data-f="plats.${i}.minutes" data-k="plats.${i}.minutes" value="${esc(p.minutes || '')}">`)}
-      ${champ('Illustration', `plats.${i}.image`, `<select id="f-plats.${i}.image" data-f="plats.${i}.image" data-k="plats.${i}.image">${IMAGES.map(n => `<option value="img/plats/${n}.svg"${p.image === `img/plats/${n}.svg` ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
-      ${champ('Couleur du fond', `plats.${i}.teinte`, `<select id="f-plats.${i}.teinte" data-f="plats.${i}.teinte" data-k="plats.${i}.teinte">${Object.entries(TEINTES).map(([v, n]) => `<option value="${v}"${p.teinte === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
+      ${champ(G.nom, `${k}.nom`, texte(`${k}.nom`, p.nom))}
+      ${G.jour ? champ('Jour', `${k}.jour`, `<input id="f-${k}.jour" type="date" data-f="${k}.jour" data-k="${k}.jour" value="${esc(p.jour)}" min="${esc(S.debut)}" max="${esc(S.fin)}">`) : ''}
+      ${champ('Minutes', `${k}.minutes`, `<input id="f-${k}.minutes" type="text" inputmode="numeric" data-f="${k}.minutes" data-k="${k}.minutes" value="${esc(p.minutes || '')}">`)}
+      ${champ('Illustration', `${k}.image`, `<select id="f-${k}.image" data-f="${k}.image" data-k="${k}.image">${optImages(p.image)}</select>`)}
+      ${champ('Couleur du fond', `${k}.teinte`, `<select id="f-${k}.teinte" data-f="${k}.teinte" data-k="${k}.teinte">${Object.entries(TEINTES).map(([v, n]) => `<option value="${v}"${p.teinte === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
     </div>
-    <div class="champ"><span class="lab">Contient</span><div class="coches" data-tags>${Object.entries(TAGS).map(([t, n]) => `<label class="coche"><input type="checkbox" value="${t}" data-f="plats.${i}.tags"${p.tags.includes(t) ? ' checked' : ''}>${n}</label>`).join('')}</div></div>
+    ${G.accroche ? champ('Accroche, facultative : une ligne courte montrée dans l’app', `${k}.accroche`, texte(`${k}.accroche`, p.accroche || '', ' maxlength="60" placeholder="Ex. : Le même bœuf haché en promo"')) : ''}
+    <div class="champ"><span class="lab">Contient</span><div class="coches" data-tags>${Object.entries(TAGS).map(([t, n]) => `<label class="coche"><input type="checkbox" value="${t}" data-f="${k}.tags"${p.tags.includes(t) ? ' checked' : ''}>${n}</label>`).join('')}</div></div>
     <div class="champ"><span class="lab">Ingrédients</span>
       <div class="ing-t"><span>Article de la semaine</span><span>Nom affiché</span><span>Quantité</span><span>Unité</span><span>Part du paquet</span><span></span></div>
-      ${p.ingredients.map((g, j) => ligneIng(g, i, j)).join('')}
-      <div><button type="button" class="btn sec" data-act="ajout-ing" data-i="${i}">Ajouter un ingrédient</button></div>
+      ${p.ingredients.map((g, j) => ligneIng(s, g, i, j)).join('')}
+      <div><button type="button" class="btn sec" data-act="ajout-ing" data-g="${s}" data-i="${i}">Ajouter un ingrédient</button></div>
       <small>Quantités pour ${S.contenu.personnes_base} personnes. Part du paquet : 1 = le paquet entier, 0,5 = la moitié. Elle sert au prix par personne et au nombre de paquets à acheter.</small>
     </div>
-    ${champ('Dans le placard, séparés par des virgules', `plats.${i}.placard`, texte(`plats.${i}.placard`, p.placard.join(', ')))}
-    ${champ('Étapes, une par ligne', `plats.${i}.etapes`, `<textarea id="f-plats.${i}.etapes" data-f="plats.${i}.etapes" data-k="plats.${i}.etapes">${esc(p.etapes.join('\n'))}</textarea>`)}
+    ${champ('Dans le placard, séparés par des virgules', `${k}.placard`, texte(`${k}.placard`, p.placard.join(', ')))}
+    ${champ('Étapes, une par ligne', `${k}.etapes`, `<textarea id="f-${k}.etapes" data-f="${k}.etapes" data-k="${k}.etapes">${esc(p.etapes.join('\n'))}</textarea>`)}
   </div>`;
+  };
+
+  const sectionPlats = s => {
+    const G = GROUPES[s];
+    const L = S.contenu[s];
+    return `<section><h2>${G.titre} · ${L.length}</h2>
+          ${G.note ? `<p class="note">${esc(G.note)}</p>` : ''}
+          ${L.map(blocPlat(s)).join('')}
+          <div><button type="button" class="btn sec" data-act="ajout-plat" data-g="${s}">${G.ajout}</button></div>
+        </section>`;
+  };
 
   const dessiner = () => {
     const c = S.contenu;
@@ -162,10 +214,7 @@ export async function editeur(el, ctx) {
           ${c.articles.map(ligneArticle).join('')}
           <div><button type="button" class="btn sec" data-act="ajout-art">Ajouter un article</button></div>
         </section>
-        <section><h2>Dîners · ${c.plats.length}</h2>
-          ${c.plats.map(blocPlat).join('')}
-          <div><button type="button" class="btn sec" data-act="ajout-plat">Ajouter un dîner</button></div>
-        </section>
+        ${SORTES.map(sectionPlats).join('')}
         <section><h2>Contrôle avant publication</h2><div id="apercu" class="boite etire"></div></section>
         <details class="json"><summary>Importer ou exporter en JSON</summary>
           <p class="note">Pour garder une copie de la semaine, ou coller une semaine préparée avec Claude.</p>
@@ -209,6 +258,11 @@ export async function editeur(el, ctx) {
       const T = totaux(c, c.personnes_base, []);
       resume = `<div class="apercu"><span class="tag">${euros(T.total)}</span><s>${euros(T.normal)}</s><b>${euros(T.economie)} économisés</b><span class="note">${T.promos} promos · ${T.articles} articles · pour ${c.personnes_base} personnes</span></div>
         <ul class="msgs">${platsTries(c).map(p => `<li>${esc(cap(fmtDate(p.jour, { weekday: 'short', day: 'numeric' })))} · ${esc(p.nom)} : <b>${euros(prixParPersonne(c, p))}</b> par personne</li>`).join('')}</ul>`;
+      if (c.midis.length) {
+        const M = totaux({ ...c, plats: [...c.plats, ...c.midis] }, c.personnes_base, []);
+        resume += `<p class="note">Dans l’app, avec les ${c.midis.length} midis : <b>${euros(M.total)}</b> au lieu de ${euros(M.normal)}, pour ${c.personnes_base} personnes (${M.articles} articles).</p>
+        <ul class="msgs">${platsTries({ plats: c.midis }).map(p => `<li>${esc(cap(fmtDate(p.jour, { weekday: 'short', day: 'numeric' })))} midi · ${esc(p.nom)} : <b>${euros(prixParPersonne(c, p))}</b> par personne</li>`).join('')}</ul>`;
+      }
     }
     box.innerHTML = `${resume}
       ${v.erreurs.length ? `<ul class="msgs">${v.erreurs.map(m => `<li class="e">${esc(m)}</li>`).join('')}</ul>` : '<p class="ok">Aucune erreur : la semaine peut être publiée.</p>'}
@@ -227,7 +281,8 @@ export async function editeur(el, ctx) {
     else if (cle === 'tags') o.tags = [...input.closest('[data-tags]').querySelectorAll('input:checked')].map(x => x.value);
     else if (cle === 'placard') o.placard = input.value.split(',').map(x => x.trim()).filter(Boolean);
     else if (cle === 'etapes') o.etapes = input.value.split('\n').map(x => x.trim()).filter(Boolean);
-    else if (cle === 'nom' && parts[0] === 'plats' && parts.length === 3) o.nom = input.value;
+    else if (cle === 'nom' && parts.length === 3) o.nom = input.value;
+    else if (cle === 'accroche') { if (input.value.trim()) o.accroche = input.value; else delete o.accroche; }
     else if (NUMERIQUES.has(cle)) { const n = nombre(input.value); o[cle] = cle === 'prix_normal' ? n : n ?? 0; }
     else if (cle === 'nom' && parts.length === 5) { if (input.value.trim()) o.nom = input.value; else delete o.nom; }
     else o[cle] = input.value;
@@ -242,13 +297,14 @@ export async function editeur(el, ctx) {
       if (!a.id.startsWith('nouvel-') || !a.nom.trim()) return false;
       const ancien = a.id;
       a.id = unique(slug(a.nom), new Set(c.articles.map(x => x.id)));
-      for (const p of c.plats) for (const g of p.ingredients) if (g.article === ancien) g.article = a.id;
+      for (const p of tousLesPlats(c)) for (const g of p.ingredients) if (g.article === ancien) g.article = a.id;
       return true;
     }
-    if (parts[0] === 'plats' && parts[2] === 'nom' && parts.length === 3) {
-      const p = c.plats[Number(parts[1])];
+    if (GROUPES[parts[0]] && parts[2] === 'nom' && parts.length === 3) {
+      const p = c[parts[0]][Number(parts[1])];
       if (!p.id.startsWith('nouveau-') || !p.nom.trim()) return false;
-      p.id = unique(slug(p.nom), new Set(c.plats.map(x => x.id)));
+      // Un identifiant unique parmi tous les plats : l'app range les midis et les rechanges avec les dîners.
+      p.id = unique(slug(p.nom), new Set(tousLesPlats(c).map(x => x.id)));
       return true;
     }
     return false;
@@ -272,7 +328,7 @@ export async function editeur(el, ctx) {
     if (!f) return;
     ecrire(f, e.target);
     marquer();
-    if (nommer(f) || f === 'debut' || f === 'fin' || /^plats\.\d+\.nom$/.test(f)) redessiner(); else majApercu();
+    if (nommer(f) || f === 'debut' || f === 'fin' || /^(plats|midis|rechanges)\.\d+\.nom$/.test(f)) redessiner(); else majApercu();
   };
 
   el.onclick = async e => {
@@ -281,6 +337,7 @@ export async function editeur(el, ctx) {
     const c = S.contenu;
     const i = Number(b.dataset.i);
     const j = Number(b.dataset.j);
+    const s = GROUPES[b.dataset.g] ? b.dataset.g : 'plats';
     switch (b.dataset.act) {
       case 'ajout-art':
         c.articles.push({ id: `nouvel-${Math.random().toString(36).slice(2, 7)}`, nom: '', format: '', rayon: RAYONS[0], prix: 0, prix_normal: null });
@@ -289,26 +346,27 @@ export async function editeur(el, ctx) {
         return;
       case 'suppr-art': {
         const a = c.articles[i];
-        const utilise = c.plats.some(p => p.ingredients.some(g => g.article === a.id));
-        if (utilise && !(await confirmer({ titre: 'Supprimer cet article ?', texte: `« ${a.nom} » est utilisé dans un dîner : l’ingrédient restera à compléter.`, ok: 'Supprimer', danger: true }))) return;
+        const utilise = tousLesPlats(c).some(p => p.ingredients.some(g => g.article === a.id));
+        if (utilise && !(await confirmer({ titre: 'Supprimer cet article ?', texte: `« ${a.nom} » est utilisé dans un plat : l’ingrédient restera à compléter.`, ok: 'Supprimer', danger: true }))) return;
         c.articles.splice(i, 1);
         marquer(); return redessiner();
       }
       case 'ajout-plat': {
-        c.plats.push({ id: `nouveau-${Math.random().toString(36).slice(2, 7)}`, jour: S.debut, nom: '', minutes: 30, image: 'img/plats/assiette.svg', teinte: '#F2F4EF', tags: [], ingredients: [{ article: '', q: 0, u: 'g', part: 0 }], placard: [], etapes: [] });
+        const G = GROUPES[s];
+        c[s].push({ id: `nouveau-${Math.random().toString(36).slice(2, 7)}`, ...(G.jour ? { jour: jourLibre(s) } : {}), nom: '', minutes: G.minutes, image: 'img/plats/assiette.svg', teinte: '#F2F4EF', tags: [], ingredients: [{ article: '', q: 0, u: 'g', part: 0 }], placard: [], etapes: [] });
         marquer(); dessiner();
-        el.querySelector(`[data-k="plats.${c.plats.length - 1}.nom"]`)?.focus();
+        el.querySelector(`[data-k="${s}.${c[s].length - 1}.nom"]`)?.focus();
         return;
       }
       case 'suppr-plat':
-        if (!(await confirmer({ titre: 'Supprimer ce dîner ?', texte: c.plats[i].nom || 'Dîner sans nom', ok: 'Supprimer', danger: true }))) return;
-        c.plats.splice(i, 1);
+        if (!(await confirmer({ titre: `Supprimer ${GROUPES[s].ce} ?`, texte: c[s][i].nom || 'Plat sans nom', ok: 'Supprimer', danger: true }))) return;
+        c[s].splice(i, 1);
         marquer(); return redessiner();
       case 'ajout-ing':
-        c.plats[i].ingredients.push({ article: '', q: 0, u: 'g', part: 0 });
+        c[s][i].ingredients.push({ article: '', q: 0, u: 'g', part: 0 });
         marquer(); return redessiner();
       case 'suppr-ing':
-        c.plats[i].ingredients.splice(j, 1);
+        c[s][i].ingredients.splice(j, 1);
         marquer(); return redessiner();
       case 'enregistrer':
         b.disabled = true;
@@ -348,7 +406,7 @@ export async function editeur(el, ctx) {
         return naviguer('/admin', { remplacer: true });
       }
       case 'copier-json': {
-        const json = JSON.stringify({ debut: S.debut, fin: S.fin, ...S.contenu }, null, 2);
+        const json = JSON.stringify({ debut: S.debut, fin: S.fin, ...aEnregistrer(S.contenu) }, null, 2);
         try { await navigator.clipboard.writeText(json); toast('JSON copié.'); }
         catch { el.querySelector('#json-im').value = json; toast('Copie impossible ici : le JSON est dans la zone de texte.'); }
         return;
@@ -370,7 +428,7 @@ export async function editeur(el, ctx) {
   };
 
   async function enregistrer() {
-    const { error: err } = await supa.from('semaines').update({ debut: S.debut, fin: S.fin, contenu: S.contenu }).eq('id', S.id);
+    const { error: err } = await supa.from('semaines').update({ debut: S.debut, fin: S.fin, contenu: aEnregistrer(S.contenu) }).eq('id', S.id);
     if (err) throw err;
     modifie = false;
     etatSauve(`Enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`);
