@@ -34,11 +34,12 @@ if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co', SUPABASE, re.I):
     raise SystemExit("supabaseUrl doit ressembler à https://abcdefgh.supabase.co")
 
 # Politique de sécurité : rien d'autre que le site, la bibliothèque Supabase (jsDelivr) et la base Supabase.
+# Images : celles du site, et les photos des plats envoyées depuis l'admin (dossier public « plats »).
 CSP = '; '.join([
     "default-src 'none'",
     "script-src 'self' https://cdn.jsdelivr.net",
     "style-src 'self'",
-    "img-src 'self' data:",
+    f"img-src 'self' data: {SUPABASE}/storage/v1/object/public/plats/",
     "font-src 'self'",
     f"connect-src 'self' {SUPABASE} {SUPABASE.replace('https:', 'wss:')}",
     "manifest-src 'self'",

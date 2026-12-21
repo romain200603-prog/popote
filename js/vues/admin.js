@@ -5,11 +5,18 @@ import { valider, totaux, prixParPersonne, UNITES, RAYONS, platsTries } from '..
 import { esc, euros, toast, confirmer, traduire, nombre, slug, ajouterJours, dateLocale, versISO, fmtDate, periode, cap, vide, image } from '../ui.js';
 import { naviguer, surQuitter } from '../nav.js';
 import { reserve } from './pages.js';
+import { CONFIG } from '../config.js';
 
 const IMAGES = ['assiette', 'bolo', 'carbonara', 'curry', 'hachis', 'omelette', 'penne', 'penne-tomate', 'poulet', 'quiche', 'riz', 'salade-riz', 'tortilla', 'veloute'];
 const TEINTES = { '#FFE1D6': 'Saumon', '#FBE7C6': 'Abricot', '#F1E7C8': 'Blé', '#E2EFD9': 'Vert', '#DCEBEA': 'Menthe', '#E6E1F5': 'Lavande', '#F2F4EF': 'Gris' };
 const TAGS = { porc: 'Porc', boeuf: 'Bœuf', volaille: 'Volaille', poisson: 'Poisson' };
 const SOURCE = 'Prospectus papier et relevé en magasin';
+
+// Photos des plats : dossier public « plats » de Supabase, où seuls les admins peuvent écrire.
+// L'app iPhone montre la photo à la place de l'illustration ; le site garde ses illustrations.
+const PHOTOS = 'plats';
+const PREFIXE_PHOTO = `${CONFIG.supabaseUrl}/storage/v1/object/public/${PHOTOS}/`;
+const photoValide = u => typeof u === 'string' && u.startsWith(PREFIXE_PHOTO) && !/[\s"'<>]/.test(u);
 
 // Les trois sortes de plats d'une semaine. Le site ne montre que les dîners ; l'app iPhone lit aussi
 // les midis (pour ceux qui les ont choisis) et les plats de rechange (pour remplacer un dîner).
@@ -98,6 +105,7 @@ function normaliserPlat(p, avecJour) {
     id: String(p.id || ''), ...(avecJour ? { jour: p.jour || '' } : {}), nom: p.nom || '', minutes: Number(p.minutes) || 0,
     image: image(p.image), teinte: p.teinte || '#F2F4EF', tags: Array.isArray(p.tags) ? p.tags : [],
     ...(p.accroche ? { accroche: String(p.accroche) } : {}),
+    ...(photoValide(p.photo) ? { photo: p.photo } : {}),
     ingredients: (p.ingredients || []).map(i => ({ article: i.article || '', ...(i.nom ? { nom: i.nom } : {}), q: Number(i.q) || 0, u: UNITES.includes(i.u) ? i.u : 'g', part: Number(i.part) || 0 })),
     placard: Array.isArray(p.placard) ? p.placard : [], etapes: Array.isArray(p.etapes) ? p.etapes : [],
   };
@@ -108,6 +116,38 @@ function aEnregistrer(c) {
   const out = { ...c };
   for (const g of ['midis', 'rechanges']) if (!out[g]?.length) delete out[g];
   return out;
+}
+
+const MESSAGES_PHOTO = {
+  illisible: 'Cette image ne s’ouvre pas ici. Essaie une photo en JPEG.',
+  petite: 'Photo trop petite : il faut au moins 800 pixels de large une fois recadrée en 3:2.',
+  lourde: 'Photo trop lourde, même compressée. Essaie une autre image.',
+};
+
+/** Recadre au centre en 3:2, réduit à 1500 × 1000 au plus et compresse en JPEG (moins de 2 Mo). */
+async function preparerPhoto(fichier) {
+  let img;
+  try { img = await createImageBitmap(fichier, { imageOrientation: 'from-image' }); }
+  catch { throw new Error('illisible'); }
+  const { width: w, height: h } = img;
+  let cw = w;
+  let ch = Math.round((w * 2) / 3);
+  if (ch > h) { ch = h; cw = Math.round((h * 3) / 2); }
+  if (cw < 800) { img.close?.(); throw new Error('petite'); }
+  const W = Math.min(1500, cw);
+  const H = Math.round((W * 2) / 3);
+  const toile = document.createElement('canvas');
+  toile.width = W;
+  toile.height = H;
+  const ctx = toile.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, Math.round((w - cw) / 2), Math.round((h - ch) / 2), cw, ch, 0, 0, W, H);
+  img.close?.();
+  for (const q of [0.85, 0.75, 0.65]) {
+    const blob = await new Promise(ok => toile.toBlob(ok, 'image/jpeg', q));
+    if (blob && blob.size < 1.9e6) return blob;
+  }
+  throw new Error('lourde');
 }
 
 const unique = (base, pris) => { let id = base || 'element'; let k = 2; while (pris.has(id)) id = `${base}-${k++}`; return id; };
@@ -168,6 +208,15 @@ export async function editeur(el, ctx) {
       ${champ('Minutes', `${k}.minutes`, `<input id="f-${k}.minutes" type="text" inputmode="numeric" data-f="${k}.minutes" data-k="${k}.minutes" value="${esc(p.minutes || '')}">`)}
       ${champ('Illustration', `${k}.image`, `<select id="f-${k}.image" data-f="${k}.image" data-k="${k}.image">${optImages(p.image)}</select>`)}
       ${champ('Couleur du fond', `${k}.teinte`, `<select id="f-${k}.teinte" data-f="${k}.teinte" data-k="${k}.teinte">${Object.entries(TEINTES).map(([v, n]) => `<option value="${v}"${p.teinte === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
+    </div>
+    <div class="champ"><span class="lab">Photo</span>
+      <div class="photo-ed">
+        ${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.nom || G.ce)}" width="120" height="80" loading="lazy">` : '<span class="photo-vide">Pas de photo</span>'}
+        <button type="button" class="btn sec" data-act="choisir-photo" data-g="${s}" data-i="${i}">${p.photo ? 'Changer la photo' : 'Ajouter une photo'}</button>
+        ${p.photo ? `<button type="button" class="btn sec" data-act="suppr-photo" data-g="${s}" data-i="${i}">Retirer la photo</button>` : ''}
+        <input type="file" accept="image/*" class="fichier-cache" tabindex="-1" aria-hidden="true" data-photo="${s}.${i}">
+      </div>
+      <small>Dans l’app iPhone, la photo remplace l’illustration (le site garde l’illustration). Elle est recadrée au centre en 3:2 et réduite à 1500 × 1000 avant l’envoi. Seulement des photos que tu as le droit d’utiliser : les tiennes, ou libres de droits.</small>
     </div>
     ${G.accroche ? champ('Accroche, facultative : une ligne courte montrée dans l’app', `${k}.accroche`, texte(`${k}.accroche`, p.accroche || '', ' maxlength="60" placeholder="Ex. : Le même bœuf haché en promo"')) : ''}
     <div class="champ"><span class="lab">Contient</span><div class="coches" data-tags>${Object.entries(TAGS).map(([t, n]) => `<label class="coche"><input type="checkbox" value="${t}" data-f="${k}.tags"${p.tags.includes(t) ? ' checked' : ''}>${n}</label>`).join('')}</div></div>
@@ -324,6 +373,7 @@ export async function editeur(el, ctx) {
     majApercu();
   };
   el.onchange = e => {
+    if (e.target.dataset.photo) return envoyerPhoto(e.target);
     const f = e.target.dataset.f;
     if (!f) return;
     ecrire(f, e.target);
@@ -362,6 +412,14 @@ export async function editeur(el, ctx) {
         if (!(await confirmer({ titre: `Supprimer ${GROUPES[s].ce} ?`, texte: c[s][i].nom || 'Plat sans nom', ok: 'Supprimer', danger: true }))) return;
         c[s].splice(i, 1);
         marquer(); return redessiner();
+      case 'choisir-photo':
+        el.querySelector(`[data-photo="${s}.${i}"]`)?.click();
+        return;
+      case 'suppr-photo':
+        delete c[s][i].photo;
+        marquer(); redessiner();
+        toast('Photo retirée : l’app remontrera l’illustration une fois la semaine enregistrée.');
+        return;
       case 'ajout-ing':
         c[s][i].ingredients.push({ article: '', q: 0, u: 'g', part: 0 });
         marquer(); return redessiner();
@@ -426,6 +484,31 @@ export async function editeur(el, ctx) {
       }
     }
   };
+
+  /** Prépare la photo choisie, l'envoie dans le dossier « plats » et la rattache au plat (à enregistrer ensuite). */
+  async function envoyerPhoto(input) {
+    const [s, i] = input.dataset.photo.split('.');
+    const p = GROUPES[s] && S.contenu[s][Number(i)];
+    const fichier = input.files?.[0];
+    input.value = '';
+    if (!p || !fichier) return;
+    if (fichier.size > 40e6) return toast('Cette image est trop lourde : 40 Mo au plus.');
+    const bouton = el.querySelector(`[data-act=choisir-photo][data-g="${s}"][data-i="${i}"]`);
+    if (bouton) { bouton.disabled = true; bouton.textContent = 'Envoi…'; }
+    try {
+      const blob = await preparerPhoto(fichier);
+      const nom = (slug(p.nom) || p.id || 'plat').slice(0, 60);
+      const chemin = `${S.id}/${nom}-${Date.now().toString(36)}.jpg`;
+      const { error: err } = await supa.storage.from(PHOTOS).upload(chemin, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+      if (err) throw err;
+      p.photo = supa.storage.from(PHOTOS).getPublicUrl(chemin).data.publicUrl;
+      marquer(); redessiner();
+      toast('Photo envoyée. Enregistre la semaine pour la garder.');
+    } catch (err) {
+      toast(MESSAGES_PHOTO[err?.message] || traduire(err));
+      if (bouton) { bouton.disabled = false; bouton.textContent = p.photo ? 'Changer la photo' : 'Ajouter une photo'; }
+    }
+  }
 
   async function enregistrer() {
     const { error: err } = await supa.from('semaines').update({ debut: S.debut, fin: S.fin, contenu: aEnregistrer(S.contenu) }).eq('id', S.id);
