@@ -17,6 +17,9 @@ export const etat = {
   economies: [],      // semaines terminées gardées sur le compte
 };
 
+/** Change une valeur de l'état. Une relecture qui redonne la même chose laisse l'objet en place : la page affichée s'en sert. */
+const poser = (cle, valeur) => { if (JSON.stringify(etat[cle]) !== JSON.stringify(valeur)) etat[cle] = valeur; };
+
 // Ce qui suit la liste et les extras : la pastille de l'onglet Courses, le bandeau d'annulation.
 const ecouteurs = new Set();
 export const surChangement = f => { ecouteurs.add(f); };
@@ -26,8 +29,10 @@ const prevenir = () => { for (const f of ecouteurs) f(); };
 export const COLS = 'id, enseigne, debut, fin, statut, contenu';
 const CLE_SEMAINE = 'popote:semaine';
 
-/** La semaine en cours ou la prochaine ; à défaut, la dernière publiée. Sans réseau, celle de la dernière visite. */
+/** La semaine en cours ou la prochaine ; à défaut, la dernière publiée. Sans réseau, celle de la dernière visite :
+ *  la fonction renvoie alors false. */
 export async function chargerSemaine() {
+  let lue = true;
   try {
     let r = await supa.from('semaines').select(COLS).eq('statut', 'publiee')
       .gte('fin', ceJour()).order('debut', { ascending: true }).limit(1);
@@ -35,14 +40,16 @@ export async function chargerSemaine() {
       r = await supa.from('semaines').select(COLS).eq('statut', 'publiee').order('debut', { ascending: false }).limit(1);
     }
     if (r.error) throw r.error;
-    etat.semaine = r.data[0] || null;
+    poser('semaine', r.data[0] || null);
     ecrire(CLE_SEMAINE, etat.semaine);
   } catch (e) {
     const gardee = lire(CLE_SEMAINE);
     if (!gardee?.contenu) throw e;
-    etat.semaine = gardee;
+    poser('semaine', gardee);
+    lue = false;
   }
   etat.erreurSemaine = false;
+  return lue;
 }
 
 // ---------------------------------------------------------------- Extras de la semaine
@@ -85,12 +92,17 @@ const enListe = (l, n) => (l ? { ...neuve(n), ...l, coches: cochesPropres(l.coch
 export const lireListe = id => enListe(lire(cleListe(id)), prefs.personnes);
 const ecrireListe = () => ecrire(cleListe(etat.semaine.id), etat.liste);
 
+/** La liste et les changements que l'appareil garde pour la semaine affichée. */
+function poserListe() {
+  const s = etat.semaine;
+  poser('extras', s ? lireExtras(s.id) : structuredClone(EXTRAS_VIDES));
+  poser('liste', s && (lireListe(s.id) || neuve(prefs.personnes || base(s.contenu))));
+}
+
 export async function chargerListe() {
   const s = etat.semaine;
-  if (!s) { etat.liste = null; etat.extras = structuredClone(EXTRAS_VIDES); prevenir(); return; }
-  etat.extras = lireExtras(s.id);
-  etat.liste = lireListe(s.id) || neuve(prefs.personnes || base(s.contenu));
-  if (etat.user) {
+  poserListe();
+  if (s && etat.user) {
     try {
       let distante = null;
       if (!enAttente(s.id)) {
@@ -100,7 +112,7 @@ export async function chargerListe() {
         distante = data;
       }
       if (distante && !enAttente(s.id)) {
-        etat.liste = enListe(distante, prefs.personnes);
+        poser('liste', enListe(distante, prefs.personnes));
         ecrireListe();
       } else {
         // Première visite connectée pour cette semaine, ou liste pas encore partie : celle de l'appareil s'enregistre.
@@ -170,14 +182,27 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('online', () => sauverListe({ discret: true }));
 
 // ---------------------------------------------------------------- Compte
+// Une copie du compte reste dans le navigateur, pour l'afficher tout de suite et sans réseau. Elle part avec la déconnexion.
+const CLE_COMPTE = 'popote:compte';
+function garderCompte() {
+  const { user, profil, admin, favoris, economies } = etat;
+  if (user) ecrire(CLE_COMPTE, { id: user.id, profil, admin, favoris: [...favoris], economies });
+}
+
+/** Le compte dont la connexion est gardée sur cet appareil. */
+export const compteGarde = () => lire(supa.auth.storageKey)?.user || null;
+
 export async function chargerCompte() {
-  if (!etat.user) { etat.profil = null; etat.admin = false; etat.favoris = new Map(); etat.economies = []; return; }
-  const id = etat.user.id;
+  if (!etat.user) { etat.profil = null; etat.admin = false; etat.favoris = new Map(); etat.economies = []; ecrire(CLE_COMPTE, null); return; }
+  // Connexion pas renouvelée, faute de réseau : la base répondrait « rien » à la place du compte. On garde ce qu'on sait.
+  if (!(await supa.auth.getSession()).data.session) return;
+  const id = etat.user?.id;
+  if (!id) return;
   const [p, a, f, e] = await Promise.all([
     supa.from('profils').select('prenom, personnes, exclusions').eq('id', id).maybeSingle(),
     supa.from('admins').select('user_id').eq('user_id', id).maybeSingle(),
     supa.from('favoris').select('recette_id, recette, created_at').order('created_at', { ascending: false }),
-    supa.from('listes').select('semaine_id, personnes, total, economie, terminee_le, semaines(debut, fin)').not('terminee_le', 'is', null),
+    supa.from('listes').select('semaine_id, personnes, total, economie, terminee_le, semaines(debut, fin)').not('terminee_le', 'is', null).order('semaine_id'),
   ]);
   if (etat.user?.id !== id) return; // déconnexion pendant la lecture
   // Sans réseau, ce qu'on savait du compte reste affiché.
@@ -189,6 +214,24 @@ export async function chargerCompte() {
   if (!a.error) etat.admin = !!a.data;
   if (!f.error) etat.favoris = new Map(f.data.map(x => [x.recette_id, x.recette]));
   if (!e.error) etat.economies = e.data;
+  if (![p, a, f, e].some(r => r.error)) garderCompte();
+}
+
+/** Au démarrage : la semaine, la liste et le compte tels que l'appareil les a gardés. Renvoie true s'il y a de quoi
+ *  afficher la page sans attendre le réseau. */
+export function reprendre() {
+  const semaine = lire(CLE_SEMAINE);
+  if (!semaine?.contenu || (semaine.fin < ceJour() && navigator.onLine)) return false;
+  const user = compteGarde();
+  if (user) {
+    const compte = lire(CLE_COMPTE);
+    if (compte?.id !== user.id) return false;
+    Object.assign(etat, { user, profil: compte.profil, admin: compte.admin, favoris: new Map(compte.favoris), economies: compte.economies });
+  }
+  etat.semaine = semaine;
+  poserListe();
+  prevenir();
+  return true;
 }
 
 /** À appeler quand la personne se connecte ou se déconnecte. Renvoie true si le compte a changé.
@@ -214,6 +257,7 @@ export async function sauverProfil(p) {
   Object.assign(etat.profil, p);
   const { error } = await supa.from('profils').upsert({ id: etat.user.id, prenom: etat.profil.prenom, personnes: etat.profil.personnes, exclusions: etat.profil.exclusions });
   if (error) throw error;
+  garderCompte();
 }
 
 // ---------------------------------------------------------------- Favoris
@@ -249,6 +293,7 @@ export async function ajouterFavori(recette, rang = 0) {
   const suite = [...etat.favoris];
   suite.splice(rang, 0, [recette.id, recette]);
   etat.favoris = new Map(suite);
+  garderCompte();
 }
 
 /** Retire un favori et renvoie sa copie et sa place, de quoi le remettre. */
@@ -258,5 +303,6 @@ export async function retirerFavori(id) {
   const { error } = await supa.from('favoris').delete().eq('user_id', etat.user.id).eq('recette_id', id);
   if (error) throw error;
   etat.favoris.delete(id);
+  garderCompte();
   return { recette, rang };
 }

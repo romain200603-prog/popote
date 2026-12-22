@@ -4,7 +4,7 @@
 /* Police des titres, hébergée sur le site (rien n'est chargé chez Google). Licence : polices/OFL-bricolage-grotesque.txt */
 @font-face {
   font-family: 'Bricolage Grotesque';
-  src: url('polices/bricolage-grotesque.woff') format('woff');
+  src: url('polices/bricolage-grotesque.woff2') format('woff2');
   font-weight: 500 800;
   font-display: swap;
 }

@@ -1,6 +1,6 @@
 // Démarrage du site : connexion, chargement de la semaine et navigation entre les pages.
 import { supa } from './supa.js';
-import { etat, chargerSemaine, chargerListe, chargerCompte, definirUtilisateur, surChangement } from './store.js';
+import { etat, reprendre, chargerSemaine, chargerListe, chargerCompte, compteGarde, definirUtilisateur, surChangement } from './store.js';
 import { $, $$, esc, toast, vide, BASE } from './ui.js';
 import { icone } from './icones.js';
 import { ceJour } from './dates.js';
@@ -194,36 +194,60 @@ document.addEventListener('click', e => {
 
 // ---------------------------------------------------------------- Rester à jour
 const PERIME = 10 * 60 * 1000;
-let charge = { quand: 0, jour: '' };
+let charge = { quand: 0, jour: '' }; // quand : 0, rien n'est encore chargé ; 1, à relire dès que possible
 
 /** Ce qui suit un chargement : le réglage « Dîners par semaine », la semaine terminée dans l'historique,
  *  et les prix signalés qui attendaient le réseau. */
 const mettreAJour = () => { appliquerDiners(); accorder(); renvoyer(); };
 
+/** Lit la semaine sur le réseau. Sans réponse, celle de l'appareil reste affichée et sera relue dès que possible. */
+async function lireSemaine() {
+  charge = { quand: Date.now(), jour: ceJour() };
+  try {
+    if (!(await chargerSemaine())) charge.quand = 1;
+  } catch (e) {
+    console.error(e);
+    etat.erreurSemaine = !etat.semaine;
+    charge.quand = 1;
+  }
+}
+
 /** La semaine, la liste et le compte. */
 async function charger() {
-  charge = { quand: Date.now(), jour: ceJour() };
-  try { await chargerSemaine(); } catch (e) { console.error(e); etat.erreurSemaine = !etat.semaine; }
+  await lireSemaine();
   await Promise.allSettled([chargerListe(), chargerCompte()]);
   mettreAJour();
 }
 
+/** Tout ce que les pages montrent : dit si une relecture a changé quelque chose. */
+const photo = () => JSON.stringify([etat.semaine, etat.liste, etat.extras, etat.user?.id, etat.profil, etat.admin, [...etat.favoris], etat.economies, charge.jour]);
+
+let touchee = false;
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { touchee = true; }, { once: true, capture: true });
+/** La personne est au milieu de quelque chose : une feuille ouverte, un champ, le magasin, la cuisine, l'admin. */
+const occupe = () => touchee && (feuilleOuverte() || $('#dialogue').open || document.body.className === 'plein' || chemin().startsWith('/admin')
+  || document.activeElement?.matches?.('input:not([type=checkbox]), textarea, select'));
+
 let relecture = null;
-/** La page revient au premier plan : un nouveau menu a pu paraître, ou le jour changer. Tout se relit sans bruit,
- *  et la page se redessine quand la personne ne fait rien d'autre. */
-async function relire() {
+/** Relit sans bruit, puis redessine la page si quelque chose a changé et que la personne ne fait rien d'autre. */
+async function suivre(lecture) {
+  const avant = photo();
+  relecture = lecture();
+  try { await relecture; } finally { relecture = null; }
+  majEntete();
+  if (photo() === avant || occupe()) return;
+  retirerBandeau();
+  await afficher({ garder: true });
+}
+
+/** La page revient au premier plan, ou le réseau revient : un nouveau menu a pu paraître, ou le jour changer. */
+function relire() {
   if (document.visibilityState !== 'visible' || relecture || !charge.quand) return;
   if (Date.now() - charge.quand < PERIME && charge.jour === ceJour()) return;
-  const photo = () => JSON.stringify([etat.semaine, etat.liste, etat.extras, charge.jour]);
-  const avant = photo();
-  relecture = charger();
-  await relecture;
-  relecture = null;
-  const occupe = feuilleOuverte() || $('#dialogue').open || document.body.className === 'plein' || chemin().startsWith('/admin')
-    || document.activeElement?.matches?.('input:not([type=checkbox]), textarea, select');
-  if (photo() !== avant && !occupe) { retirerBandeau(); afficher({ garder: true }); }
+  suivre(charger);
 }
 document.addEventListener('visibilitychange', relire);
+addEventListener('online', relire);
 addEventListener('pageshow', e => { if (e.persisted) relire(); });
 // La liste ou les réglages ont changé dans un autre onglet : on relira en revenant ici.
 addEventListener('storage', e => { if (e.key?.startsWith('popote:')) charge.quand = 1; });
@@ -244,7 +268,11 @@ async function demarrer() {
       // On sort du rappel avant d'appeler Supabase, comme le recommande sa documentation.
       setTimeout(async () => {
         let change = false;
-        try { change = await definirUtilisateur(session?.user || null); } catch (e) { console.error(e); }
+        // Sans réseau, Supabase ne peut pas renouveler la connexion et annonce « personne », alors qu'elle est toujours
+        // gardée sur l'appareil : l'affichage ne bouge pas, et elle repartira avec le réseau.
+        if (session || !compteGarde()) {
+          try { change = await definirUtilisateur(session?.user || null); } catch (e) { console.error(e); }
+        }
         majEntete();
         if (premier) { premier = false; resoudre(); return; }
         if (evenement === 'PASSWORD_RECOVERY') return naviguer('/nouveau-mot-de-passe', { remplacer: true });
@@ -254,14 +282,22 @@ async function demarrer() {
   });
 
   // La semaine et la connexion se chargent ensemble ; la liste attend les deux.
-  charge = { quand: Date.now(), jour: ceJour() };
-  await Promise.all([
-    chargerSemaine().catch(e => { console.error(e); etat.erreurSemaine = true; }),
-    pret,
-  ]);
-  if (etat.semaine) await chargerListe().catch(console.error);
-  mettreAJour();
-  majPastille();
+  const premiereLecture = async () => {
+    await Promise.all([lireSemaine(), pret]);
+    if (etat.semaine) await chargerListe().catch(console.error);
+    mettreAJour();
+    majPastille();
+  };
+  // Déjà venu : la page s'ouvre tout de suite avec ce que l'appareil a gardé, et le réseau la met à jour.
+  if (!lien.type && !lien.erreur && reprendre()) {
+    majEntete();
+    return suivre(async () => {
+      const lecture = premiereLecture();
+      await afficher();
+      await lecture;
+    });
+  }
+  await premiereLecture();
 
   if (lien.type || lien.erreur) history.replaceState({ entree }, '', location.pathname + location.search);
   if (lien.erreur) {
@@ -271,6 +307,11 @@ async function demarrer() {
   if (lien.type === 'recovery') return aller('/nouveau-mot-de-passe', { remplacer: true });
   if (lien.type === 'signup' && etat.user) toast('Ton adresse est confirmée. Bienvenue sur PopoteMenu !');
   await afficher();
+}
+
+// Une copie du site reste dans le navigateur, pour l'ouvrir sans réseau (sw.js). Pas en mode « économie de données ».
+if (navigator.serviceWorker && !navigator.connection?.saveData) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(e => console.warn('Pas de copie hors ligne', e)));
 }
 
 demarrer();
