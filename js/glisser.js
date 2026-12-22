@@ -2,8 +2,9 @@
 
 /** liste : l'élément qui contient les cartes [data-id].
  *  tete : la partie d'une carte qu'on peut tirer à la souris. fige : les cartes qui gardent leur place.
+ *  pendant(ids) : l'ordre du moment, tant que la carte est tenue.
  *  fini(ids, id, clavier) : le nouvel ordre et la carte déplacée, une fois posée. Renvoie de quoi tout débrancher. */
-export function ranger(liste, { tete = '.poignee', fige = () => false, fini }) {
+export function ranger(liste, { tete = '.poignee', fige = () => false, pendant = () => {}, fini }) {
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let prise = null;
 
@@ -45,6 +46,7 @@ export function ranger(liste, { tete = '.poignee', fige = () => false, fini }) {
     const dy = prise.ici + scrollY - prise.depart;
     decaler(carte, dy);
     const milieu = origine.get(id) + dy + tailles.get(id) / 2;
+    const avant = prise.ordre;
     // Une carte change de place quand le milieu de la carte tenue passe le sien.
     for (;;) {
       const P = places(prise.ordre);
@@ -56,6 +58,7 @@ export function ranger(liste, { tete = '.poignee', fige = () => false, fini }) {
       else if (bas >= 0 && milieu > centre(prise.ordre[bas])) prise.ordre = deplacer(prise.ordre, id, bas);
       else break;
     }
+    if (prise.ordre !== avant) pendant(prise.ordre);
     const P = places(prise.ordre);
     for (const [x, c] of prise.cartes) if (x !== id) decaler(c, P.get(x) - origine.get(x));
   }
@@ -85,7 +88,10 @@ export function ranger(liste, { tete = '.poignee', fige = () => false, fini }) {
     if (calme) return fin();
     carte.style.transition = 'translate .2s cubic-bezier(.2, .8, .2, 1)';
     decaler(carte, change ? P.get(id) - origine.get(id) : 0);
-    if (!change) for (const [x, c] of C) if (x !== id) decaler(c, 0);
+    if (!change) {
+      pendant(depart);
+      for (const [x, c] of C) if (x !== id) decaler(c, 0);
+    }
     setTimeout(fin, 210);
   }
 

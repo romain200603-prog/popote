@@ -104,10 +104,11 @@ export const peutEnvoyer = (fichier = null) => {
   try { return !!navigator.share && (!fichier || !!navigator.canShare?.({ files: [fichier] })); } catch { return false; }
 };
 
-/** Envoie par la feuille de partage de l'appareil. Sans elle, l'image s'enregistre et le texte se copie. */
+/** Envoie l'image, avec ses mots s'il y en a, par la feuille de partage de l'appareil.
+ *  Sans elle, l'image s'enregistre ; un texte seul se copie. */
 export async function envoyer({ fichier = null, mots = '', copie = 'Copié. Colle-le où tu veux.' }) {
   if (peutEnvoyer(fichier)) {
-    try { return await navigator.share(fichier ? { files: [fichier] } : { text: mots }); } catch (e) {
+    try { return await navigator.share({ ...(fichier ? { files: [fichier] } : {}), ...(mots ? { text: mots } : {}) }); } catch (e) {
       if (e.name === 'AbortError') return undefined; // la personne a refermé la feuille de partage
     }
   }

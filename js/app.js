@@ -9,6 +9,7 @@ import { brancherBandeau, retirer as retirerBandeau } from './bandeau.js';
 import { feuilleOuverte, fermerFeuille } from './feuille.js';
 import { appliquerDiners, articlesRestants, listeChangee } from './magasin.js';
 import { accorder } from './historique.js';
+import { renvoyer } from './signaler.js';
 
 // Chaque adresse : [motif, fichier de la vue, fonction, rubrique du menu, { acces, plein }]
 // plein : la page se passe de l'en-tête, des onglets et du pied (« tout »), ou seulement sur téléphone
@@ -194,8 +195,9 @@ document.addEventListener('click', e => {
 const PERIME = 10 * 60 * 1000;
 let charge = { quand: 0, jour: '' };
 
-/** Ce qui suit un chargement : le réglage « Dîners par semaine », et la semaine terminée dans l'historique. */
-const mettreAJour = () => { appliquerDiners(); accorder(); };
+/** Ce qui suit un chargement : le réglage « Dîners par semaine », la semaine terminée dans l'historique,
+ *  et les prix signalés qui attendaient le réseau. */
+const mettreAJour = () => { appliquerDiners(); accorder(); renvoyer(); };
 
 /** La semaine, la liste et le compte. */
 async function charger() {

@@ -33,7 +33,7 @@ export function ouvrirFeuille(vue, { classe = '', surFermeture = null } = {}) {
     const k = garder ? document.activeElement?.dataset?.k : null;
     const y = $('.f-milieu', el)?.scrollTop || 0;
     nettoyer?.();
-    el.onclick = el.onchange = el.oninput = el.onsubmit = null;
+    el.onclick = el.onchange = el.oninput = el.onsubmit = el.onkeydown = null;
     const suite = vue(el, ctx);
     nettoyer = typeof suite === 'function' ? suite : null;
     if (!garder) return;

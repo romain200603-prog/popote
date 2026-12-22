@@ -59,6 +59,12 @@ export function ligneMenu(symbole, titre, { href, act, detail = '', valeur = '',
 /** Barre d'avancement, de 0 à 1. */
 export const barre = (part, classe = '') => `<div class="bar${classe ? ` ${classe}` : ''}"><i data-largeur="${Math.min(100, Math.max(0, part * 100)).toFixed(1)}"></i></div>`;
 
+/** Un champ de prix prend la largeur de ce qui s'y écrit : l'« € » le suit. */
+export const ajuster = champ => {
+  const large = [...champ.value].reduce((x, c) => x + (/\d/.test(c) ? 1 : 0.45), 0.2);
+  champ.style.width = `${Math.max(1.2, large)}ch`;
+};
+
 /** Tête d'une feuille : titre, texte, croix. */
 export const teteFeuille = (titre, sous = '', { avant = '' } = {}) => `<header class="f-tete">${avant}<div><h2 tabindex="-1" autofocus>${esc(titre)}</h2>${sous}</div>
   <button type="button" class="rond" data-fermer aria-label="Fermer">${icone('croix', 18, { trait: 2.4 })}</button></header>`;

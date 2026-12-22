@@ -32,6 +32,7 @@ export const EXTRAS_VIDES = {
   pasTrouves: [],       // articles du menu pas trouvés en rayon
   ailleurs: [],         // parmi eux, ceux que la personne prendra ailleurs
   prixCorriges: {},     // prix lus en magasin, par article
+  signales: {},         // prix envoyés à PopoteMenu, par article : { prix, jour }
   notes: {},            // notes des repas, par plat
   derniereCoche: null,  // dernier jour où un article a été coché
   platsFavoris: [],     // favoris refaits cette semaine, sous forme de plats
