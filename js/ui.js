@@ -25,13 +25,12 @@ export function nombre(v) {
   return Number.isFinite(n) ? n : null;
 }
 
-// Dates : les « 2027-01-14 » sont lues en heure locale, jamais en UTC.
+// Dates : les « 2027-01-14 » sont lues en heure locale, jamais en UTC. Le jour d'aujourd'hui est celui de Paris (dates.js).
 export function dateLocale(s) {
   const [y, m, d] = String(s).slice(0, 10).split('-').map(Number);
   return new Date(y, m - 1, d);
 }
 export const versISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-export const aujourdhui = () => versISO(new Date());
 export const ajouterJours = (s, n) => { const d = dateLocale(s); d.setDate(d.getDate() + n); return versISO(d); };
 export const fmtDate = (s, o) => new Intl.DateTimeFormat('fr-FR', o).format(dateLocale(s));
 export const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -39,7 +38,16 @@ export const jourLong = s => cap(fmtDate(s, { weekday: 'long', day: 'numeric', m
 export const periode = (debut, fin) =>
   `du ${fmtDate(debut, { weekday: 'long', day: 'numeric' })} au ${fmtDate(fin, { weekday: 'long', day: 'numeric', month: 'long' })}`;
 export const gens = n => `${n}${NB}${n > 1 ? 'personnes' : 'personne'}`;
-export const pluriel = (n, un, plusieurs) => `${n}${NB}${n > 1 ? plusieurs : un}`;
+/** « 5 dîners ». Sans pluriel donné, un « s » s'ajoute. */
+export const pluriel = (n, un, plusieurs = `${un}s`) => `${n}${NB}${n > 1 ? plusieurs : un}`;
+/** « 4 pers. » */
+export const pers = n => `${n}${NB}pers.`;
+/** « −10,28 € », avec un vrai signe moins */
+export const moins = x => `\u2212${euros(Math.abs(x))}`;
+/** « −27 % » */
+export const baisse = p => `\u2212${p}${NB}%`;
+/** « 1,34 € / pers. » */
+export const parPersonne = x => `${euros(x)}${NB}/${NB}pers.`;
 
 /** « Penne au saumon » → « penne-au-saumon » */
 export function slug(s) {
