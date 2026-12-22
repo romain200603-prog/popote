@@ -39,7 +39,7 @@ export function ouvrirRefaire(id, recette) {
     const lignes = lignesRefaire(f, soir.origine);
     const sans = lignes.filter(l => l.etat === 'sansPrix').length;
     const ouvertes = !etat.liste.terminee_le;
-    el.innerHTML = `${teteFeuille('Refaire ce dîner', `<p>${esc(f.plat.nom)}</p><p>${[f.plat.minutes && `${f.plat.minutes}${NB}min`, `pour ${gens(etat.liste.personnes)}`].filter(Boolean).join(' · ')}</p>`, { avant: imagePlat(f.plat, { classe: 'v56' }) })}
+    el.innerHTML = `${teteFeuille('Refaire ce dîner', `<p>${esc(f.plat.nom)}</p><p>${[f.plat.minutes && `${f.plat.minutes}${NB}min`, `pour ${gens(etat.liste.personnes)}`].filter(Boolean).join(`${NB}· `)}</p>`, { avant: imagePlat(f.plat, { classe: 'v56' }) })}
       <div class="f-milieu">
         <h3>Quel soir${NB}?</h3>
         <div class="puces egales" role="group" aria-label="Quel soir ?">${soirsRefaire().map(s =>

@@ -62,11 +62,11 @@ function replie(r) {
     ${ouvert ? r.lignes.map(ligne).join('') : ''}</div>`;
 }
 
-/** Combien d'articles, et pour combien. */
+/** Combien d'articles, et pour combien. Le mot s'accorde avec le total : « 0 sur 17 articles ». */
 function compte(T) {
   const n = cochesDe(T);
   const panier = T.lignes.reduce((x, l) => x + (estCoche(l.a.id) ? l.prix : 0), 0) + T.ajouts.reduce((x, j) => x + (j.coche ? j.prix ?? 0 : 0), 0);
-  return { n, html: `<p><b>${n}</b> <span>sur ${T.articles}</span><small>${n > 1 ? 'articles' : 'article'} dans le panier</small></p>
+  return { n, html: `<p><b>${n}</b> <span>sur ${T.articles}</span><small>${T.articles > 1 ? 'articles' : 'article'} dans le panier</small></p>
     <div><small>Déjà dans le panier</small><span class="tag">${euros(panier)}</span></div>` };
 }
 

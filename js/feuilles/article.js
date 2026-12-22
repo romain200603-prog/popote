@@ -80,7 +80,7 @@ export function ouvrirPrix(l) {
   }
 
   ouvrirFeuille((el, ctx) => {
-    const sous = [a.nom, a.format, l.k > 1 ? 'prix d’un paquet' : ''].filter(Boolean).join(' · ');
+    const sous = [a.nom, a.format, l.k > 1 ? 'prix d’un paquet' : ''].filter(Boolean).join(`${NB}· `);
     el.innerHTML = `${teteFeuille(`Le prix n’est pas le bon${NB}?`, `<p>${esc(sous)}</p>`)}
       <div class="f-milieu pile">
         <div class="prix-2"><div><span class="caps">Sur PopoteMenu</span><b data-affiche>${euros(affiche)}</b></div>
