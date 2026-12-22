@@ -4,7 +4,7 @@ import { totaux, prixParPersonne, contient, enPromo, indexer, base, platsTries, 
 import { esc, euros, jourLong, periode, cap, gens, stepper, ICO, NB, vide, image } from '../ui.js';
 
 export function menu(el, ctx) {
-  document.title = 'Popote · Le menu de la semaine construit sur les promos';
+  document.title = 'PopoteMenu · Le menu de la semaine construit sur les promos';
   const s = etat.semaine;
   if (!s) {
     el.innerHTML = etat.erreurSemaine

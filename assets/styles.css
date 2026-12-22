@@ -329,3 +329,14 @@ dialog .acts { justify-content: flex-end; margin-top: 20px }
 .mt16 { margin-top: 16px }
 .mt24 { margin-top: 24px }
 .mt36 { margin-top: 36px }
+
+/* Admin : photo d'un plat */
+.badge.signale { background: var(--yel); color: #10231b }
+.signale-bloc { display: grid; gap: 4px; padding: 14px 16px; margin-top: 10px; border-radius: 16px; background: var(--surf) }
+.signale-bloc .acts { margin-top: 6px }
+.signale-bloc .btn.sec { background: var(--bg); border: 1px solid var(--line) }
+.photo-ed { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px }
+.photo-ed img, .photo-vide { width: 120px; height: 80px; flex: none; border-radius: 12px; object-fit: cover; background: var(--surf) }
+.photo-vide { display: grid; place-items: center; color: var(--mut); font-size: 13px; border: 1.5px dashed var(--line) }
+/* Champ de fichier ouvert par un bouton : présent pour Safari, invisible. */
+.fichier-cache { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none }

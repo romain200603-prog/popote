@@ -8,7 +8,7 @@ import { naviguer } from '../nav.js';
 const LIBELLES = { porc: 'Porc', boeuf: 'Bœuf', volaille: 'Volaille', poisson: 'Poisson' };
 
 export function compte(el, ctx) {
-  document.title = 'Mon compte · Popote';
+  document.title = 'Mon compte · PopoteMenu';
   const p = etat.profil;
   const brouillon = { prenom: p.prenom || '', personnes: p.personnes || 4, exclusions: [...(p.exclusions || [])] };
 
@@ -21,7 +21,7 @@ export function compte(el, ctx) {
         <div class="champ"><span class="lab">Nombre de personnes par défaut</span>${stepper(brouillon.personnes, 'profil')}<small>Utilisé pour chaque nouvelle liste de courses.</small></div>
         <fieldset class="champ groupe"><legend class="lab">Ce que je ne mange pas</legend>
           <div class="coches">${Object.keys(EXCLUSIONS).map(t => `<label class="coche"><input type="checkbox" name="excl" value="${t}"${brouillon.exclusions.includes(t) ? ' checked' : ''}>${LIBELLES[t]}</label>`).join('')}</div>
-          <small>Facultatif. En cochant, tu acceptes que Popote garde ce choix sur ton compte, seulement pour signaler les dîners concernés.</small></fieldset>
+          <small>Facultatif. En cochant, tu acceptes que PopoteMenu garde ce choix sur ton compte, seulement pour signaler les dîners concernés.</small></fieldset>
         <div class="acts m0"><button class="btn" type="submit" data-k="enregistrer">Enregistrer</button><span id="f-etat" role="status"></span></div>
       </form>
       <nav class="boite liens-compte" aria-label="Mon espace">

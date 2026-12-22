@@ -3,7 +3,7 @@ import { etat, basculerFavori } from '../store.js';
 import { esc, ICO, NB, vide, toast, traduire, image } from '../ui.js';
 
 export function favoris(el, ctx) {
-  document.title = 'Mes favoris · Popote';
+  document.title = 'Mes favoris · PopoteMenu';
   if (!etat.user) {
     el.innerHTML = vide('Tes recettes préférées', 'Connecte-toi pour garder les dîners que tu aimes et les retrouver quand ils reviennent au menu.',
       '<div class="acts"><a class="btn" href="connexion?retour=%2Ffavoris">Me connecter</a><a class="btn sec" href="inscription">Créer un compte</a></div>');

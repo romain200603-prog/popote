@@ -1,4 +1,4 @@
-// Réglages de Popote.
+// Réglages de PopoteMenu.
 // La clé « publishable » de Supabase est faite pour être publique : ce sont les règles
 // d'accès de la base (RLS) qui protègent les données de chaque compte.
 export const CONFIG = {

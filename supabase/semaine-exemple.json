@@ -145,6 +145,30 @@
       "rayon": "Épicerie",
       "prix": 1.69,
       "prix_normal": 2.15
+    },
+    {
+      "id": "spaghetti",
+      "nom": "Spaghetti",
+      "format": "500 g",
+      "rayon": "Épicerie",
+      "prix": 0.75,
+      "prix_normal": null
+    },
+    {
+      "id": "tomates",
+      "nom": "Pulpe de tomates",
+      "format": "400 g",
+      "rayon": "Épicerie",
+      "prix": 0.69,
+      "prix_normal": null
+    },
+    {
+      "id": "coco",
+      "nom": "Lait de coco",
+      "format": "40 cl",
+      "rayon": "Épicerie",
+      "prix": 1.09,
+      "prix_normal": null
     }
   ],
   "plats": [
@@ -436,6 +460,406 @@
         "Dans une grande poêle bien chaude avec un filet d’huile, fais sauter les carottes, l’oignon et le brocoli 5 minutes, puis les champignons 3 minutes.",
         "Pousse les légumes sur le côté, casse les œufs dans la poêle et brouille-les.",
         "Ajoute le riz et 3 cuillères à soupe de sauce soja, mélange 2 minutes à feu vif et sers."
+      ]
+    }
+  ],
+  "rechanges": [
+    {
+      "id": "spaghetti-bolognaise",
+      "nom": "Spaghetti bolognaise",
+      "minutes": 30,
+      "image": "img/plats/bolo.svg",
+      "teinte": "#FFE1D6",
+      "tags": [
+        "boeuf"
+      ],
+      "accroche": "Le même bœuf haché en promo",
+      "ingredients": [
+        {
+          "article": "boeuf",
+          "q": 500,
+          "u": "g",
+          "part": 1
+        },
+        {
+          "article": "spaghetti",
+          "q": 400,
+          "u": "g",
+          "part": 0.8
+        },
+        {
+          "article": "tomates",
+          "q": 400,
+          "u": "g",
+          "part": 1
+        },
+        {
+          "article": "carottes",
+          "q": 150,
+          "u": "g",
+          "part": 0.075
+        },
+        {
+          "article": "oignons",
+          "nom": "Oignon jaune",
+          "q": 150,
+          "u": "g",
+          "part": 0.15
+        }
+      ],
+      "placard": [
+        "Huile d’olive",
+        "Herbes de Provence",
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Hache l’oignon et coupe les carottes en petits dés. Fais-les revenir 5 minutes dans un filet d’huile d’olive.",
+        "Ajoute la viande, émiette-la à la cuillère et laisse-la dorer 5 minutes.",
+        "Verse la pulpe de tomates, ajoute les herbes, sale, poivre et laisse mijoter 15 minutes à feu doux.",
+        "Pendant ce temps, fais cuire les spaghetti dans une grande casserole d’eau salée, environ 10 minutes.",
+        "Égoutte les pâtes et sers-les nappées de sauce."
+      ]
+    },
+    {
+      "id": "curry-poulet-riz",
+      "nom": "Curry de poulet, riz basmati",
+      "minutes": 30,
+      "image": "img/plats/curry.svg",
+      "teinte": "#F1E7C8",
+      "tags": [
+        "volaille"
+      ],
+      "accroche": "Poulet et riz en promo",
+      "ingredients": [
+        {
+          "article": "poulet",
+          "q": 4,
+          "u": "pièce",
+          "part": 1
+        },
+        {
+          "article": "riz",
+          "q": 300,
+          "u": "g",
+          "part": 0.3
+        },
+        {
+          "article": "coco",
+          "q": 20,
+          "u": "cl",
+          "part": 0.5
+        },
+        {
+          "article": "oignons",
+          "nom": "Oignon jaune",
+          "q": 150,
+          "u": "g",
+          "part": 0.15
+        }
+      ],
+      "placard": [
+        "Curry en poudre",
+        "Huile d’olive",
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Retire la peau des cuisses, détache la chair de l’os et coupe-la en morceaux. Émince l’oignon.",
+        "Fais dorer le poulet 5 minutes dans un filet d’huile, puis ajoute l’oignon et 2 cuillères à café de curry. Mélange 2 minutes.",
+        "Verse le lait de coco et un demi-verre d’eau, sale, couvre et laisse mijoter 15 minutes à feu doux.",
+        "Pendant ce temps, fais cuire le riz comme indiqué sur le paquet.",
+        "Goûte, rectifie l’assaisonnement et sers le curry avec le riz."
+      ]
+    },
+    {
+      "id": "tortilla-pommes-de-terre",
+      "nom": "Tortilla de pommes de terre, salade",
+      "minutes": 35,
+      "image": "img/plats/tortilla.svg",
+      "teinte": "#E6E1F5",
+      "tags": [],
+      "accroche": "Le moins cher, sans viande",
+      "ingredients": [
+        {
+          "article": "pdt",
+          "q": 1000,
+          "u": "g",
+          "part": 0.4
+        },
+        {
+          "article": "oeufs",
+          "nom": "Œufs",
+          "q": 5,
+          "u": "pièce",
+          "part": 0.4166
+        },
+        {
+          "article": "oignons",
+          "nom": "Oignon jaune",
+          "q": 200,
+          "u": "g",
+          "part": 0.2
+        },
+        {
+          "article": "laitue",
+          "q": 1,
+          "u": "pièce",
+          "part": 1
+        }
+      ],
+      "placard": [
+        "Huile d’olive",
+        "Vinaigre",
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Épluche les pommes de terre et coupe-les en fines rondelles. Émince l’oignon.",
+        "Fais-les cuire 15 minutes à feu moyen dans une grande poêle avec un bon fond d’huile d’olive, en remuant souvent. Elles doivent être tendres sans trop dorer.",
+        "Bats les œufs dans un saladier, sale et poivre. Ajoute les pommes de terre et l’oignon égouttés, puis mélange.",
+        "Reverse le tout dans la poêle et laisse cuire 5 minutes à feu doux. Retourne la tortilla à l’aide d’une assiette et cuis l’autre face 4 minutes.",
+        "Pendant la cuisson, lave la salade et prépare une vinaigrette. Sers la tortilla tiède, en parts."
+      ]
+    }
+  ],
+  "midis": [
+    {
+      "id": "omelette-champignons",
+      "jour": "2026-12-19",
+      "nom": "Omelette aux champignons, salade verte",
+      "minutes": 15,
+      "image": "img/plats/omelette.svg",
+      "teinte": "#FBE7C6",
+      "tags": [],
+      "accroche": "Prête en un quart d’heure",
+      "ingredients": [
+        {
+          "article": "oeufs",
+          "nom": "Œufs",
+          "q": 8,
+          "u": "pièce",
+          "part": 0.6667
+        },
+        {
+          "article": "champignons",
+          "q": 250,
+          "u": "g",
+          "part": 0.5
+        },
+        {
+          "article": "laitue",
+          "q": 1,
+          "u": "pièce",
+          "part": 1
+        },
+        {
+          "article": "oignons",
+          "nom": "Oignon jaune",
+          "q": 50,
+          "u": "g",
+          "part": 0.05
+        }
+      ],
+      "placard": [
+        "Beurre",
+        "Huile d’olive",
+        "Vinaigre",
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Émince les champignons et l’oignon. Lave la salade.",
+        "Fais revenir les champignons et l’oignon 5 minutes dans une poêle avec une noix de beurre. Sale et poivre.",
+        "Bats les œufs à la fourchette dans un saladier, puis verse-les dans la poêle.",
+        "Laisse prendre 3 à 4 minutes à feu moyen, en ramenant les bords vers le centre.",
+        "Plie l’omelette en deux et sers-la avec la salade, assaisonnée d’huile et de vinaigre."
+      ]
+    },
+    {
+      "id": "veloute-carottes",
+      "jour": "2026-12-20",
+      "nom": "Velouté de carottes à la crème",
+      "minutes": 25,
+      "image": "img/plats/veloute.svg",
+      "teinte": "#FFE1D6",
+      "tags": [],
+      "accroche": "Finit le sachet de carottes",
+      "ingredients": [
+        {
+          "article": "carottes",
+          "q": 700,
+          "u": "g",
+          "part": 0.35
+        },
+        {
+          "article": "pdt",
+          "q": 300,
+          "u": "g",
+          "part": 0.12
+        },
+        {
+          "article": "oignons",
+          "nom": "Oignon jaune",
+          "q": 100,
+          "u": "g",
+          "part": 0.1
+        },
+        {
+          "article": "creme",
+          "q": 5,
+          "u": "cl",
+          "part": 0.1
+        }
+      ],
+      "placard": [
+        "Huile d’olive",
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Épluche les carottes, les pommes de terre et l’oignon, puis coupe-les en morceaux.",
+        "Fais revenir l’oignon 2 minutes dans une casserole avec un filet d’huile d’olive. Ajoute les carottes et les pommes de terre.",
+        "Couvre d’eau à hauteur, sale et laisse cuire 20 minutes à petits bouillons.",
+        "Mixe le tout jusqu’à obtenir un velouté bien lisse. Ajoute un peu d’eau s’il est trop épais.",
+        "Verse la crème, poivre, mélange et sers bien chaud."
+      ]
+    },
+    {
+      "id": "salade-riz-oeufs",
+      "jour": "2026-12-21",
+      "nom": "Salade de riz, carottes et œufs durs",
+      "minutes": 20,
+      "image": "img/plats/salade-riz.svg",
+      "teinte": "#E2EFD9",
+      "tags": [],
+      "accroche": "Se prépare la veille",
+      "ingredients": [
+        {
+          "article": "riz",
+          "q": 250,
+          "u": "g",
+          "part": 0.25
+        },
+        {
+          "article": "carottes",
+          "q": 300,
+          "u": "g",
+          "part": 0.15
+        },
+        {
+          "article": "oeufs",
+          "nom": "Œufs",
+          "q": 4,
+          "u": "pièce",
+          "part": 0.3334
+        }
+      ],
+      "placard": [
+        "Huile d’olive",
+        "Vinaigre",
+        "Moutarde",
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Fais cuire le riz comme indiqué sur le paquet, égoutte-le et passe-le sous l’eau froide.",
+        "Pendant ce temps, fais cuire les œufs 10 minutes dans l’eau bouillante, puis écale-les sous l’eau froide.",
+        "Épluche et râpe les carottes.",
+        "Prépare une vinaigrette : une cuillère à café de moutarde, une cuillère à soupe de vinaigre, trois d’huile d’olive, sel et poivre.",
+        "Mélange le riz, les carottes et la vinaigrette. Ajoute les œufs coupés en quartiers et sers frais."
+      ]
+    },
+    {
+      "id": "penne-tomate-emmental",
+      "jour": "2026-12-22",
+      "nom": "Penne à la tomate, gratinées à l’emmental",
+      "minutes": 20,
+      "image": "img/plats/penne-tomate.svg",
+      "teinte": "#F1E7C8",
+      "tags": [],
+      "accroche": "Avec le reste du paquet de penne",
+      "ingredients": [
+        {
+          "article": "penne",
+          "q": 400,
+          "u": "g",
+          "part": 0.4
+        },
+        {
+          "article": "tomates",
+          "q": 400,
+          "u": "g",
+          "part": 1
+        },
+        {
+          "article": "emmental",
+          "q": 100,
+          "u": "g",
+          "part": 0.5
+        },
+        {
+          "article": "oignons",
+          "nom": "Oignon jaune",
+          "q": 100,
+          "u": "g",
+          "part": 0.1
+        }
+      ],
+      "placard": [
+        "Huile d’olive",
+        "Herbes de Provence",
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Fais cuire les penne dans une grande casserole d’eau salée, environ 11 minutes.",
+        "Pendant ce temps, hache l’oignon et fais-le revenir 3 minutes dans un filet d’huile d’olive.",
+        "Ajoute la pulpe de tomates et les herbes, sale, poivre et laisse mijoter 8 minutes.",
+        "Égoutte les pâtes, mélange-les à la sauce et verse le tout dans un plat.",
+        "Parsème d’emmental et passe 5 minutes sous le gril du four, le temps que le fromage dore."
+      ]
+    },
+    {
+      "id": "spaghetti-carbonara",
+      "jour": "2026-12-23",
+      "nom": "Spaghetti aux lardons, façon carbonara",
+      "minutes": 15,
+      "image": "img/plats/carbonara.svg",
+      "teinte": "#E6E1F5",
+      "tags": [
+        "porc"
+      ],
+      "accroche": "Quatre ingrédients, un quart d’heure",
+      "ingredients": [
+        {
+          "article": "spaghetti",
+          "q": 400,
+          "u": "g",
+          "part": 0.8
+        },
+        {
+          "article": "lardons",
+          "q": 200,
+          "u": "g",
+          "part": 1
+        },
+        {
+          "article": "oeufs",
+          "nom": "Œufs",
+          "q": 3,
+          "u": "pièce",
+          "part": 0.25
+        },
+        {
+          "article": "emmental",
+          "q": 50,
+          "u": "g",
+          "part": 0.25
+        }
+      ],
+      "placard": [
+        "Sel et poivre"
+      ],
+      "etapes": [
+        "Fais cuire les spaghetti dans une grande casserole d’eau salée, environ 10 minutes. Garde une petite louche d’eau de cuisson.",
+        "Pendant ce temps, fais dorer les lardons 5 minutes dans une poêle, sans matière grasse.",
+        "Bats les œufs avec l’emmental et beaucoup de poivre.",
+        "Égoutte les pâtes et verse-les dans la poêle des lardons, hors du feu.",
+        "Ajoute les œufs battus et un peu d’eau de cuisson, puis mélange vite : la sauce doit rester crémeuse. Sers aussitôt."
       ]
     }
   ]

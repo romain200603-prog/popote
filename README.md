@@ -67,7 +67,10 @@ Le prospectus Lidl change le jeudi et vaut jusqu'au mercredi.
 1. Relève les promos dans le prospectus papier ou en magasin (jamais sur lidl.fr ni l'appli Lidl).
 2. Sur le site : **Admin → Nouvelle semaine**. Elle reprend la semaine précédente, décalée de sept jours.
 3. Mets à jour les prix et les dîners, indique la date du relevé. Le bloc **Contrôle avant publication** doit être sans erreur.
+   Les **repas du midi** et les **plats de rechange** sont facultatifs : seule l'app iPhone les montre (les midis à ceux qui les ont choisis, les rechanges pour remplacer un dîner). Le site reste aux dîners.
+   Chaque plat peut avoir une **photo** (bouton « Ajouter une photo ») : elle est recadrée en 3:2, réduite à 1500 × 1000 et rangée dans le dossier public `plats` de Supabase. L'app iPhone la montre à la place de l'illustration ; le site garde les illustrations. Seulement des photos que tu as le droit d'utiliser (les tiennes, ou libres de droits). Pense à **Enregistrer** après l'envoi.
 4. **Publier**. Le site montre la semaine en cours, ou la prochaine si elle est déjà publiée.
+5. Pendant la semaine, regarde les **prix signalés** : depuis l'app iPhone, quand le prix vu en magasin n'est pas celui de la semaine, on peut te l'envoyer (le produit, le prix vu et, si on veut, la ville ou le code postal du magasin ; ni compte ni appareil). La liste des semaines montre une pastille jaune « N prix signalés » ; dans la semaine, la section **Prix signalés** les range par article. « Mettre 1,69 € » change le prix de l'article dans l'éditeur, puis **Enregistrer** l'applique pour tout le monde et classe ces signalements. « Ignorer » les classe sans rien changer. Les semaines d'exemple ne reçoivent pas de signalement.
 
 Tu peux aussi demander à Claude de préparer la semaine en JSON à partir de ton relevé, puis la coller dans **Importer ou exporter en JSON** en bas de l'éditeur.
 
@@ -86,6 +89,6 @@ Tu peux aussi demander à Claude de préparer la semaine en JSON à partir de to
 
 ## Sécurité
 
-- La clé Supabase du fichier `js/config.js` est une clé « publishable » : elle est faite pour être publique. Ce sont les règles d'accès de la base (RLS, dans `supabase/migrations/`) qui protègent les données : chacun ne voit et ne modifie que son profil, ses favoris et ses listes ; seules les personnes de la table `admins` peuvent écrire les semaines.
+- La clé Supabase du fichier `js/config.js` est une clé « publishable » : elle est faite pour être publique. Ce sont les règles d'accès de la base (RLS, dans `supabase/migrations/`) qui protègent les données : chacun ne voit et ne modifie que son profil, ses favoris et ses listes ; seules les personnes de la table `admins` peuvent écrire les semaines et envoyer des photos de plats. Tout le monde peut signaler un prix d'une semaine publiée (table `signalements`, colonnes limitées, au plus 500 en attente par semaine), mais seuls les admins les lisent et les classent.
 - Ne mets jamais la clé `secret` (ou `service_role`) dans le site.
-- Chaque page a une politique de sécurité (Content-Security-Policy) qui n'autorise que le site, la bibliothèque Supabase (jsDelivr) et ta base Supabase.
+- Chaque page a une politique de sécurité (Content-Security-Policy) qui n'autorise que le site, la bibliothèque Supabase (jsDelivr), ta base Supabase et, pour les images, son dossier public `plats`.

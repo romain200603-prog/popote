@@ -105,7 +105,7 @@ export function traduire(err) {
   if (/already registered|already been registered/i.test(m)) return 'Un compte existe déjà avec cette adresse.';
   if (/password should be at least|weak password/i.test(m)) return 'Choisis un mot de passe plus long ou plus varié (8 caractères au moins).';
   if (/same password|different from the old/i.test(m)) return 'Choisis un mot de passe différent de l’ancien.';
-  if (/not authorized/i.test(m)) return 'L’envoi d’e-mails n’est pas encore ouvert à cette adresse sur Popote.';
+  if (/not authorized/i.test(m)) return 'L’envoi d’e-mails n’est pas encore ouvert à cette adresse sur PopoteMenu.';
   if (/rate limit|too many/i.test(m) || s === 429) return 'Trop de tentatives d’un coup : réessaie dans quelques minutes.';
   if (/unable to validate email|invalid email|valid email/i.test(m)) return 'Cette adresse e-mail n’est pas valide.';
   if (/failed to fetch|network|load failed/i.test(m)) return 'Connexion impossible : vérifie ton accès à internet.';

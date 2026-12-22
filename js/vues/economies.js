@@ -3,13 +3,13 @@ import { etat, chargerEconomies } from '../store.js';
 import { esc, euros, fmtDate, pluriel, vide, traduire } from '../ui.js';
 
 export async function economies(el) {
-  document.title = 'Mes économies · Popote';
+  document.title = 'Mes économies · PopoteMenu';
   el.innerHTML = '<div class="chargement">Chargement…</div>';
   let rows;
   try { rows = await chargerEconomies(); }
   catch (err) { el.innerHTML = vide('Tes économies n’ont pas pu se charger', traduire(err)); return; }
   if (!rows.length) {
-    el.innerHTML = vide('Pas encore d’économies enregistrées', 'Quand tu as fini tes courses, appuie sur « J’ai fini mes courses » en bas de ta liste : Popote garde le compte ici.', '<a class="btn" href="liste">Ouvrir ma liste</a>');
+    el.innerHTML = vide('Pas encore d’économies enregistrées', 'Quand tu as fini tes courses, appuie sur « J’ai fini mes courses » en bas de ta liste : PopoteMenu garde le compte ici.', '<a class="btn" href="liste">Ouvrir ma liste</a>');
     return;
   }
   const total = rows.reduce((s, r) => s + Number(r.economie || 0), 0);
