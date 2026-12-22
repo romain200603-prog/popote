@@ -871,7 +871,7 @@ input[aria-invalid=true] { border-color: var(--red) }
 .texte p, .texte ul { margin-top: 10px }
 .texte ul { list-style: disc; padding-left: 22px }
 .texte li + li { margin-top: 4px }
-.acompleter { background: color-mix(in srgb, var(--yel) 50%, transparent); padding: 0 4px; border-radius: 4px; font-weight: 600 }
+.acompleter { font-style: italic }
 .regles { display: grid; gap: 14px; margin-top: 24px }
 @media (min-width: 760px) { .regles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .regles li:last-child { grid-column: 1 / -1 } }
 .regles li { background: var(--surf); border-radius: 22px; padding: 22px; display: grid; gap: 8px; align-content: start }
@@ -881,10 +881,12 @@ input[aria-invalid=true] { border-color: var(--red) }
 .regles li:last-child p { color: var(--onm) }
 
 /* ------------------------------------------------------------------ Espace admin */
-.sems { display: grid; gap: 8px; margin-top: 18px }
-.sems li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 14px 16px; background: var(--surf); border-radius: 18px }
-.sems li .note { display: block }
-.sems .btn.sec { background: var(--haut) }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--mut) }
+.back:hover { color: var(--ink) }
+.a-sems { display: grid; gap: 8px; margin-top: 18px }
+.a-sems li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 14px 16px; background: var(--surf); border-radius: 18px }
+.a-sems li .note { display: block }
+.a-sems .btn.sec { background: var(--haut) }
 .statut { display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--surf2) }
 .statut.publiee { background: var(--grn); color: var(--bg) }
 .ed { display: grid; gap: 30px; margin-top: 8px }

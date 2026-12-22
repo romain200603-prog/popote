@@ -1,7 +1,7 @@
 // Démarrage du site : connexion, chargement de la semaine et navigation entre les pages.
 import { supa } from './supa.js';
 import { etat, reprendre, chargerSemaine, chargerListe, chargerCompte, compteGarde, definirUtilisateur, surChangement } from './store.js';
-import { $, $$, esc, toast, vide, BASE } from './ui.js';
+import { $, $$, esc, toast, vide, BASE, NB } from './ui.js';
 import { icone } from './icones.js';
 import { ceJour } from './dates.js';
 import { brancher, naviguer, peutQuitter, libererQuitter } from './nav.js';
@@ -63,8 +63,22 @@ function habiller(racine) {
     if (hauteur) n.style.height = `${hauteur}px`;
   }
 }
-new MutationObserver(tous => { for (const n of new Set(tous.map(m => m.target))) habiller(n); })
-  .observe(document.body, { childList: true, subtree: true });
+
+/** Typographie française : « : », « ? », « ! » et « » » ne passent jamais seuls à la ligne. Un texte à modifier, lui, reste tel quel. */
+function insecables(racine) {
+  const textes = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  while (textes.nextNode()) {
+    const n = textes.currentNode;
+    if (n.parentElement?.tagName === 'TEXTAREA') continue;
+    const net = n.data.replace(/ (?=[:;?!»%€])/g, NB).replace(/« /g, `«${NB}`);
+    if (net !== n.data) n.data = net;
+  }
+}
+
+new MutationObserver(tous => {
+  for (const n of new Set(tous.map(m => m.target))) { habiller(n); insecables(n); }
+}).observe(document.body, { childList: true, subtree: true });
+insecables(document.body);
 
 /** Chemin de la page dans le site, sans l'adresse de base : « / », « /promos », « /recette/hachis-parmentier ».
  *  GitHub Pages ajoute une barre finale (« /promos/ ») : on l'ignore. */
