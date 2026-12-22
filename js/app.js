@@ -41,6 +41,7 @@ const ROUTES = [
   [/^\/mot-de-passe-oublie$/, 'auth', 'oubli', 'compte'],
   [/^\/nouveau-mot-de-passe$/, 'auth', 'nouveauMdp', 'compte'],
   [/^\/prix$/, 'pages', 'prix', ''],
+  [/^\/aide$/, 'pages', 'aide', ''],
   [/^\/mentions-legales$/, 'pages', 'mentions', ''],
   [/^\/confidentialite$/, 'pages', 'confidentialite', ''],
   [/^\/conditions$/, 'pages', 'conditions', ''],

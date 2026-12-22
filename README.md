@@ -86,7 +86,7 @@ Tu peux aussi demander à Claude de préparer la semaine en JSON à partir de to
 
 ## Avant d'ouvrir au public
 
-- Mets ton adresse de contact dans `js/config.js` (`contact`) et vérifie le nom de l'éditeur (`editeur`).
+- Mets ton adresse de contact dans `js/config.js` (`contact`) et vérifie le nom de l'éditeur (`editeur`). L'adresse s'affiche sur la page **Aide et contact** (`/aide/`), celle que demande l'App Store pour l'assistance, et dans les pages légales.
 - Fais relire les mentions légales, la politique de confidentialité et les conditions d'utilisation.
 - Branche un service d'envoi d'e-mails (voir plus haut).
 - Dépublie ou supprime la semaine d'exemple depuis l'espace admin.

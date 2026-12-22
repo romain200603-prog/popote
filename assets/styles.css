@@ -903,6 +903,17 @@ input[aria-invalid=true] { border-color: var(--red) }
 .regles p { color: var(--mut) }
 .regles li:last-child { background: var(--band); color: #fff }
 .regles li:last-child p { color: var(--onm) }
+/* Aide : une question par carte, la réponse se déplie. */
+.aide { display: grid; gap: 8px }
+.aide details { background: var(--surf); border-radius: 18px }
+.aide summary { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 12px 16px; border-radius: 18px; cursor: pointer; list-style: none }
+.aide summary::-webkit-details-marker { display: none }
+.aide summary > .ico { flex: none; color: var(--mut); transition: rotate .2s }
+.aide details[open] > summary > .ico { rotate: 90deg }
+.aide h2 { flex: 1; min-width: 0; font: 600 16px/1.35 var(--t); letter-spacing: 0 }
+.aide p { padding: 0 16px 18px; color: var(--mut); line-height: 1.55 }
+.boite.nuit { background: var(--band); color: #fff }
+.boite.nuit p { color: var(--onm); overflow-wrap: anywhere }
 
 /* ------------------------------------------------------------------ Espace admin */
 .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--mut) }

@@ -7,7 +7,8 @@ export const CONFIG = {
   base: '/popote/',
   supabaseUrl: 'https://nxzrwxvvkpcciofojymg.supabase.co',
   supabaseKey: 'sb_publishable_VUmhoPMjQIJG4K25Ea3ZWA_xR87tGnI',
-  // E-mail de contact affiché sur le site (mentions légales, retraits). À remplir.
+  // E-mail de contact affiché sur le site (aide, mentions légales, retraits). À remplir.
+  // Après un changement ici, relancer : python3 outils/pages.py
   contact: '',
   // Éditeur du site, pour les mentions légales (repris de Nidalo : à confirmer).
   editeur: 'Romain Badel',
