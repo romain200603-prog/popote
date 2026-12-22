@@ -1,6 +1,6 @@
 // Démarrage du site : connexion, chargement de la semaine et navigation entre les pages.
 import { supa } from './supa.js';
-import { etat, reprendre, chargerSemaine, chargerListe, chargerCompte, compteGarde, definirUtilisateur, surChangement } from './store.js';
+import { etat, reprendre, chargerSemaine, prendreSuivante, chargerListe, chargerCompte, compteGarde, definirUtilisateur, surChangement } from './store.js';
 import { $, $$, esc, toast, vide, BASE, NB } from './ui.js';
 import { icone } from './icones.js';
 import { ceJour } from './dates.js';
@@ -10,7 +10,7 @@ import { feuilleOuverte, fermerFeuille } from './feuille.js';
 import { appliquerDiners, articlesRestants, listeChangee } from './magasin.js';
 import { accorder } from './historique.js';
 import { renvoyer } from './signaler.js';
-import { brancherMinuteurs } from './minuteurs.js';
+import { brancherMinuteurs, enCuisson } from './minuteurs.js';
 
 // Chaque adresse : [motif, fichier de la vue, fonction, rubrique du menu, { acces, plein }]
 // plein : la page se passe de l'en-tête, des onglets et du pied (« tout »), ou seulement sur téléphone
@@ -146,8 +146,7 @@ async function aller(vers, { remplacer = false } = {}) {
     entree = ++derniere;
     history.pushState({ entree }, '', adresse);
   }
-  await afficher();
-  scrollTo(0, 0);
+  await arriver();
   vue.querySelector('h1')?.focus({ preventScroll: true });
 }
 
@@ -155,9 +154,21 @@ addEventListener('popstate', async e => {
   fermerFeuille();
   positions.set(entree, scrollY);
   entree = e.state?.entree ?? 0;
-  await afficher();
-  scrollTo(0, positions.get(entree) || 0);
+  await arriver(positions.get(entree));
 });
+
+/** Affiche la page où l'on arrive. Si un nouveau menu attendait qu'on en ait fini avec l'ancien, il prend sa place. */
+async function arriver(y = 0) {
+  const nouveau = !surLeMenu() && prendreSuivante();
+  if (nouveau) {
+    toast(NOUVEAU);
+    // Avec un compte, la liste gardée sur le compte passe d'abord : la compléter avant de l'avoir lue l'effacerait.
+    if (!etat.user) mettreAJour();
+  }
+  await afficher();
+  scrollTo(0, nouveau ? 0 : y);
+  if (nouveau && etat.user) suivre(async () => { await chargerListe(); mettreAJour(); });
+}
 
 function marquer(rubrique) {
   for (const a of $$('[data-nav]')) {
@@ -218,7 +229,7 @@ const mettreAJour = () => { appliquerDiners(); accorder(); renvoyer(); };
 async function lireSemaine() {
   charge = { quand: Date.now(), jour: ceJour() };
   try {
-    if (!(await chargerSemaine())) charge.quand = 1;
+    if (!(await chargerSemaine(auMilieu))) charge.quand = 1;
   } catch (e) {
     console.error(e);
     etat.erreurSemaine = !etat.semaine;
@@ -236,33 +247,62 @@ async function charger() {
 /** Tout ce que les pages montrent : dit si une relecture a changé quelque chose. */
 const photo = () => JSON.stringify([etat.semaine, etat.liste, etat.extras, etat.user?.id, etat.profil, etat.admin, [...etat.favoris], etat.economies, charge.jour]);
 
+// La personne a touché la page depuis qu'elle l'a ouverte, ou depuis qu'elle y est revenue après une longue absence.
 let touchee = false;
-for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { touchee = true; }, { once: true, capture: true });
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { touchee = true; }, { capture: true });
+const enAdmin = () => chemin().startsWith('/admin');
+const dansUnChamp = () => !!document.activeElement?.matches?.('input:not([type=checkbox]), textarea, select');
 /** La personne est au milieu de quelque chose : une feuille ouverte, un champ, le magasin, la cuisine, l'admin. */
-const occupe = () => touchee && (feuilleOuverte() || $('#dialogue').open || document.body.className === 'plein' || chemin().startsWith('/admin')
-  || document.activeElement?.matches?.('input:not([type=checkbox]), textarea, select'));
+const occupe = () => touchee && (feuilleOuverte() || $('#dialogue').open || document.body.className === 'plein' || enAdmin() || dansUnChamp());
+
+/** Les pages qui n'ont de sens qu'avec le menu affiché : un autre menu attend qu'on les quitte. */
+const surLeMenu = () => /^\/(recette|cuisine|magasin|recap)(\/|$)/.test(chemin());
+const auMilieu = () => occupe() || (touchee && surLeMenu());
+const NOUVEAU = 'Le nouveau menu est arrivé.';
 
 let relecture = null;
-/** Relit sans bruit, puis redessine la page si quelque chose a changé et que la personne ne fait rien d'autre. */
-async function suivre(lecture) {
+/** Relit sans bruit, puis redessine la page si quelque chose a changé et que la personne ne fait rien d'autre.
+ *  retour : la personne revient sur la page ; un nouveau menu ferme alors ce qui montrait l'ancien. */
+async function suivre(lecture, { retour = false } = {}) {
   const avant = photo();
+  const semaine = etat.semaine?.id;
   relecture = lecture();
   try { await relecture; } finally { relecture = null; }
   majEntete();
+  if (retour && semaine && etat.semaine?.id !== semaine) return nouveauMenu();
   if (photo() === avant || occupe()) return;
   retirerBandeau();
   await afficher({ garder: true });
+}
+
+async function nouveauMenu() {
+  fermerFeuille();
+  if ($('#dialogue').open) $('#dialogue').close('non');
+  retirerBandeau();
+  if (surLeMenu()) { toast(NOUVEAU); return aller('/'); }
+  await afficher();
+  scrollTo(0, 0);
 }
 
 /** La page revient au premier plan, ou le réseau revient : un nouveau menu a pu paraître, ou le jour changer. */
 function relire() {
   if (document.visibilityState !== 'visible' || relecture || !charge.quand) return;
   if (Date.now() - charge.quand < PERIME && charge.jour === ceJour()) return;
-  suivre(charger);
+  suivre(charger, { retour: true });
 }
-document.addEventListener('visibilitychange', relire);
+
+let partie = 0; // quand la page a quitté l'écran
+/** Après une longue absence, plus rien n'est en cours, sauf un plat qui cuit, un champ à moitié rempli ou une semaine à saisir. */
+function revenir() {
+  if (partie && Date.now() - partie > PERIME && !enCuisson() && !dansUnChamp() && !enAdmin()) touchee = false;
+  partie = 0;
+  relire();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') partie = Date.now(); else revenir(); });
+addEventListener('pageshow', e => { if (e.persisted) revenir(); });
 addEventListener('online', relire);
-addEventListener('pageshow', e => { if (e.persisted) relire(); });
+// Une page laissée allumée passe minuit : « ce soir » n'est plus le même.
+setInterval(() => { if (charge.jour !== ceJour()) relire(); }, 60 * 1000);
 // La liste ou les réglages ont changé dans un autre onglet : on relira en revenant ici.
 addEventListener('storage', e => { if (e.key?.startsWith('popote:')) charge.quand = 1; });
 

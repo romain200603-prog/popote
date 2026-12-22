@@ -72,5 +72,6 @@ export async function semaine(el, ctx) {
     <header class="tete"><a class="retour" href="semaines">${icone('retour', 20)}Mes semaines</a>
       <p class="caps">${esc(s.contenu.enseigne || 'Lidl')} · ${esc(quand(s.debut))}</p><h1 tabindex="-1">${esc(cap(periodeLongue(s.debut, s.fin)))}</h1>
       ${t ? `<p class="sub">${euros(t.total)} de courses, ${euros(t.economie)} économisés.</p>` : ''}</header>
-    <div class="rangs">${repasDe(s).map(repas).join('')}</div></div></div>`;
+    <div class="rangs">${repasDe(s).map(repas).join('')}</div>
+    ${s.contenu.exemple ? `<p class="note avec-ico">${icone('info', 16)}Démonstration${NB}: prix fictifs</p>` : ''}</div></div>`;
 }

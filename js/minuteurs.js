@@ -48,6 +48,8 @@ export const minuteurs = () => liste;
 export const minuteur = (plat, etape) => liste.find(m => m.plat === plat && m.etape === etape) || null;
 export const reste = m => Math.max(0, m.fin ? (m.fin - Date.now()) / 1000 : m.restant);
 export const termine = m => reste(m) <= 0;
+/** Un minuteur tourne, ou vient de sonner. */
+export const enCuisson = () => liste.some(m => (m.fin ?? m.change) > Date.now() - 3600 * 1000);
 
 const ecouteurs = new Set();
 /** f est appelée quand un minuteur part, s'arrête ou sonne. Renvoie de quoi ne plus l'être. */
