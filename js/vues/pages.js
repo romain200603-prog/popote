@@ -4,6 +4,8 @@ import { CONFIG } from '../config.js';
 import { esc, jourLong, periode, vide } from '../ui.js';
 
 const MAJ = '19 décembre 2026';
+// La politique de confidentialité a suivi l'app iPhone : signalements de prix et sauvegarde iCloud.
+const MAJ_CONFIDENTIALITE = '22 décembre 2026';
 const contact = () => (CONFIG.contact
   ? `<a class="lien" href="mailto:${esc(CONFIG.contact)}">${esc(CONFIG.contact)}</a>`
   : '<span class="acompleter">adresse de contact à venir</span>');
@@ -58,7 +60,7 @@ export function mentions(el) {
 // ---------------------------------------------------------------- Confidentialité
 export function confidentialite(el) {
   page(el, 'Politique de confidentialité', `
-    <p class="note">Dernière mise à jour : ${MAJ}</p>
+    <p class="note">Dernière mise à jour : ${MAJ_CONFIDENTIALITE}</p>
     <h2>En bref</h2>
     <ul>
       <li>PopoteMenu n’affiche aucune publicité et n’utilise aucun outil de mesure d’audience ni aucun traceur.</li>
@@ -77,12 +79,14 @@ export function confidentialite(el) {
       <li>ce que tu ne manges pas (porc, bœuf, volaille, poisson), seulement si tu le coches : ce choix sert uniquement à signaler les plats concernés, et tu peux le retirer à tout moment ;</li>
       <li>tes listes de courses de chaque semaine, tes recettes favorites et, quand tu indiques avoir fini tes courses, le total et l’économie de la semaine.</li>
     </ul>
+    <p><b>Dans l’app iPhone</b> : ce que tu changes dans ta semaine (ajouts, prix corrigés, ordre des dîners, notes, budget, réglages) reste sur ton iPhone. Si la sauvegarde iCloud est allumée, une copie est gardée dans ton propre compte iCloud, chez Apple : PopoteMenu ne peut pas la lire.</p>
+    <p><b>Quand tu signales un prix</b> depuis l’app iPhone : seuls le produit, son prix dans PopoteMenu, le prix que tu as vu et, si tu l’indiques, ton magasin (ville ou code postal) sont envoyés. Le signalement n’est lié ni à ton compte ni à ton adresse e-mail.</p>
     <h2>Pourquoi</h2>
-    <p>Ces données servent seulement à faire fonctionner ton compte : retrouver ta liste sur tous tes appareils, garder tes favoris et calculer tes économies. Leur base légale est l’exécution du service que tu demandes en créant un compte ; pour ce que tu ne manges pas, c’est ton accord, donné en cochant.</p>
+    <p>Ces données servent seulement à faire fonctionner ton compte : retrouver ta liste sur tous tes appareils, garder tes favoris et calculer tes économies. Leur base légale est l’exécution du service que tu demandes en créant un compte ; pour ce que tu ne manges pas, c’est ton accord, donné en cochant. Les signalements de prix servent seulement à vérifier et corriger les prix de la semaine.</p>
     <h2>Combien de temps</h2>
-    <p>Tant que ton compte existe. Quand tu le supprimes, ton compte, tes préférences, tes favoris et tes listes sont effacés.</p>
+    <p>Tant que ton compte existe. Quand tu le supprimes, ton compte, tes préférences, tes favoris et tes listes sont effacés. Les signalements de prix sont gardés avec la semaine qu’ils concernent.</p>
     <h2>Qui y a accès</h2>
-    <p>L’éditeur de PopoteMenu, et deux prestataires qui agissent pour son compte : Supabase, qui héberge les comptes et les données à Paris, et GitHub, qui héberge les pages du site et, comme tout hébergeur, enregistre l’adresse IP des visiteurs dans ses journaux techniques.</p>
+    <p>L’éditeur de PopoteMenu, et deux prestataires qui agissent pour son compte : Supabase, qui héberge les comptes, les données et les signalements de prix à Paris, et GitHub, qui héberge les pages du site et, comme tout hébergeur, enregistre l’adresse IP des visiteurs dans ses journaux techniques.</p>
     <h2>Sur ton appareil</h2>
     <p>PopoteMenu ne dépose aucun cookie publicitaire ni de mesure d’audience. Le site garde dans la mémoire du navigateur ta connexion et ta liste de courses, ce qui est nécessaire à son fonctionnement.</p>
     <h2>Tes droits</h2>
