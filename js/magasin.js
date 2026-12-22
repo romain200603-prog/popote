@@ -108,9 +108,9 @@ export function totauxSi(x, r = etat.liste.retires, midis = midisActifs()) {
 /** Les articles déjà cochés, ceux du menu et ceux ajoutés à la main. */
 export const cochesDe = T => T.lignes.filter(l => etat.liste.coches[l.a.id]).length + T.ajouts.filter(j => j.coche).length;
 
-/** Ce qu'il reste à acheter. Zéro une fois les courses terminées. */
+/** Ce qu'il reste à acheter. Zéro une fois les courses terminées, ou la semaine finie. */
 export function articlesRestants() {
-  if (!etat.liste || etat.liste.terminee_le) return 0;
+  if (!etat.liste || etat.liste.terminee_le || semaineFinie()) return 0;
   const T = totauxListe();
   return Math.max(0, T.articles - cochesDe(T));
 }

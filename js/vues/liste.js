@@ -38,7 +38,7 @@ const pasTrouve = l => `<div class="art"><span class="marque manque">${icone('cr
 const maison = l => `<div class="art sortie"><span class="marque">${icone('maison', 15)}</span>
   <span class="art-n"><span>${esc(l.a.nom)}</span><small>${esc([formatDe(l), euros(l.prix)].filter(Boolean).join(' · '))}</small></span>${remettre('maison', l)}</div>`;
 
-const avancement = (T, n) => `<span>${n} sur ${T.articles} dans le panier · ${T.promos} en promo</span>
+const avancement = (T, n) => `<span>${n} sur ${T.articles} dans le panier · ${T.promos}\u00a0en\u00a0promo</span>
   ${n ? '<button type="button" class="lien" data-act="decocher" data-k="decocher">Tout décocher</button>' : ''}`;
 
 /** Le total, ce qui est déjà dans le panier, et l'entrée du mode magasin. */
