@@ -95,8 +95,12 @@ body.plein :is(.haut, .onglets, .bas) { display: none }
 /* ------------------------------------------------------------------ Éléments communs */
 .page { padding-block: 18px 48px }
 .col { max-width: 640px; margin-inline: auto }
-@media (min-width: 900px) { .page { padding-block: 40px 72px } .deux { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 56px; align-items: start } }
-.pile { display: grid; gap: 14px; align-content: start }
+.deux { display: grid; gap: 24px }
+@media (min-width: 900px) { .page { padding-block: 40px 72px } .deux { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 56px; align-items: start } }
+.pile, .pile-8, .pile-22, .pile-26 { display: grid; gap: 14px; align-content: start }
+.pile-8 { gap: 9px }
+.pile-22 { gap: 22px }
+.pile-26 { gap: 28px }
 .tete { display: grid; gap: 4px }
 .tete + * { margin-top: 0 }
 .tete-l { display: flex; align-items: center; justify-content: space-between; gap: 12px }
@@ -115,8 +119,13 @@ s { color: var(--mut); font-variant-numeric: tabular-nums }
 .vert { color: var(--grn); font-weight: 600 }
 .att { color: var(--att); font-weight: 600 }
 .avec-ico { display: inline-flex; align-items: center; gap: 5px }
+.avec-coche { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; line-height: 1.4 }
+.avec-coche > .ico { margin-top: 2px; color: var(--grn) }
+.avec-coche.att > .ico { color: var(--att) }
+hr { border: 0; border-top: 1px solid var(--line); margin: 0 }
 .lien { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px }
 button.lien { min-height: 44px }
+.centre-l { justify-self: center }
 
 .tag { display: inline-flex; align-items: center; background: var(--yel); color: var(--fixe); font-weight: 600; font-size: 14px; line-height: 20px; padding: 2px 8px; border-radius: 7px; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none }
 .tag.sm { font-size: 12px; line-height: 17px; padding: 1px 6px; border-radius: 6px }
@@ -180,6 +189,13 @@ button.lien { min-height: 44px }
 .fond { background: var(--surf); border-radius: 22px; padding: 16px }
 .tuile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--surf); flex: none }
 .fond .tuile { background: var(--haut) }
+.fond .puce { padding-inline: 4px }
+.fond.menu-lignes { padding-block: 4px }
+/* Une information posée dans la page : à décongeler, contient du porc, pas dans ta liste */
+.mot { display: flex; align-items: flex-start; gap: 10px; padding: 13px 15px; border-radius: 16px; background: var(--surf); font-size: 15px; font-weight: 500; line-height: 1.4 }
+.mot > .ico { margin-top: 2px }
+.mot .avec-ico { gap: 8px; font-weight: 600 }
+.mot.entre-b { align-items: center; justify-content: space-between; padding-block: 5px }
 .tuile.jaune { background: var(--yel); color: var(--fixe) }
 .tuile.verte { background: #e2efd9; color: var(--fixe) }
 .tuile.rose { background: #ffe1d6; color: var(--fixe) }
@@ -194,6 +210,8 @@ button.lien { min-height: 44px }
 .lm-v { color: var(--mut); font-size: 15px; font-variant-numeric: tabular-nums }
 .bar { height: 6px; border-radius: 3px; background: var(--surf2); overflow: hidden }
 .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--grn); transition: width .35s cubic-bezier(.2, .8, .2, 1) }
+.bar.haute { height: 8px; border-radius: 4px }
+.bar.att i { background: var(--att) }
 .vide { display: grid; gap: 14px; justify-items: start; padding-block: 24px }
 .vide.centre { justify-items: center; padding-block: 48px }
 .boite { background: var(--surf); border-radius: 22px; padding: 20px; display: grid; gap: 10px; justify-items: start }
@@ -223,7 +241,7 @@ button.lien { min-height: 44px }
 .bande p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px }
 .bande b { font: 800 24px/1.2 var(--d); font-variant-numeric: tabular-nums; letter-spacing: -.01em }
 .bande span:not(.tag, .lu) { font-size: 14px; color: var(--onm) }
-.bande .au-dessus { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; font-size: 14px; font-weight: 600; color: var(--yel); font-variant-numeric: tabular-nums }
+.bande .au-dessus { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; font-size: 13px; font-weight: 600; color: var(--yel); font-variant-numeric: tabular-nums }
 .bande button.au-dessus { text-decoration: underline; text-underline-offset: 3px }
 .frise { display: flex; justify-content: space-between; gap: 6px; padding: 5px 4px 2px; margin-inline: -4px; overflow-x: auto; scrollbar-width: none }
 .frise a { display: grid; justify-items: center; gap: 7px; min-width: 58px; font-size: 12px; font-weight: 500; color: var(--mut); border-radius: 16px }
@@ -291,7 +309,7 @@ button.lien { min-height: 44px }
 
 /* « Et le midi ? » */
 .invite { background: var(--surf); border-radius: 24px; padding: 18px; display: grid; gap: 8px; justify-items: start }
-.invite-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100% }
+.invite-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 6px; width: 100% }
 .empile { display: flex }
 .empile .ph { box-shadow: 0 0 0 2px var(--surf) }
 .empile .ph + .ph { margin-left: -12px }
@@ -314,7 +332,10 @@ button.lien { min-height: 44px }
 .flotte .rond { background: #fff; color: var(--fixe); box-shadow: 0 2px 10px rgba(0, 0, 0, .16) }
 .flotte .rond:first-child { margin-right: auto }
 .flotte .rond[aria-pressed=true] { color: #c2410c }
-.fiche-t { display: grid; gap: 14px; align-content: start }
+.fiche-t { display: grid; gap: 18px; align-content: start }
+.fiche-h { display: grid; gap: 7px; padding-top: 4px }
+.fiche-h .meta { gap: 5px 14px }
+.fiche-h .vert { display: inline-flex; align-items: center; gap: 5px }
 .fiche h1 { font-size: clamp(27px, 3.6vw, 38px) }
 .fiche .meta { font-size: 15px }
 .ingr li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 8px 0; border-bottom: 1px solid var(--line) }
@@ -324,7 +345,10 @@ button.lien { min-height: 44px }
 .etapes li { counter-increment: e; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px }
 .etapes li::before { content: counter(e); width: 32px; height: 32px; border-radius: 50%; background: var(--surf); display: grid; place-items: center; font: 700 15px/1 var(--d) }
 .etapes p { padding-top: 4px; text-wrap: pretty }
-.partie { display: grid; gap: 8px; margin-top: 12px }
+.partie { display: grid; gap: 8px; margin-top: 4px }
+.partie .reglage { min-height: 44px }
+.gestes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px }
+.gestes .btn { flex: 1 1 220px }
 .promo-l { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) }
 .promo-l > span:first-child { display: grid; line-height: 1.35 }
 .promo-l small { color: var(--mut); font-size: 14px }
@@ -351,21 +375,25 @@ button.lien { min-height: 44px }
 .soir.ouverte { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
 .soir.fragile { border-color: var(--att); box-shadow: inset 0 0 0 1px var(--att) }
 .soir.prise { z-index: 5; border-color: var(--ink); box-shadow: 0 14px 34px rgba(16, 35, 27, .2), inset 0 0 0 1px var(--ink); rotate: 1.2deg }
-.soir-h { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px 10px 4px }
-.poignee { display: grid; place-items: center; width: 40px; align-self: stretch; color: var(--mut); touch-action: none; cursor: grab; flex: none; border-radius: 12px }
+.soir-h { display: flex; align-items: center; gap: 4px; width: 100%; padding: 10px 12px 10px 2px }
+.poignee { display: grid; place-items: center; width: 38px; align-self: stretch; color: var(--mut); touch-action: none; cursor: grab; flex: none; border-radius: 12px }
 .soir.prise .poignee { cursor: grabbing }
 .poignee:disabled { opacity: .35; cursor: default }
-.soir-b { flex: 1; display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 12px }
+.soir-b { flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; border-radius: 12px }
+.soir-b .ph { width: 48px; height: 48px }
 .soir-b > span:nth-child(2) { flex: 1; display: grid; gap: 2px }
 .soir-b b { font-weight: 600; line-height: 1.25 }
 .soir.cuisine .soir-b b, .soir.saute .soir-b b { color: var(--mut); font-weight: 500 }
 .soir.cuisine .ph, .soir.saute .ph { opacity: .55 }
 .capsule { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 11px; border-radius: 14px; background: var(--surf); font-size: 13px; font-weight: 600; white-space: nowrap; flex: none }
 .capsule.jaune { background: var(--yel); color: var(--fixe) }
-.soir-d { display: grid; gap: 4px 16px; grid-template-columns: auto auto; justify-content: space-between; align-items: center; padding: 0 14px 12px 58px }
-.soir-d > .reglage { gap: 10px }
-.soir-d .reglage > span { color: var(--mut); font-size: 15px }
-.soir-d .compteur output { min-width: 26px }
+.soir-d { display: grid; gap: 2px 8px; grid-template-columns: auto auto; justify-content: space-between; justify-items: start; align-items: center; padding: 0 12px 10px 44px }
+.soir-d > .reglage { gap: 6px }
+.soir-d .reglage > span { color: var(--mut); font-size: 14px; flex: none }
+.soir-d .compteur { gap: 4px }
+.soir-d .compteur .rond { width: 40px; height: 40px }
+.soir-d .compteur output { min-width: 24px }
+.soir-d .lien { font-size: 14px }
 .soir-d .ecart { grid-column: 1 / -1; color: var(--grn); font-weight: 600; font-size: 14px }
 .soir-a { padding: 0 10px 10px; display: grid; gap: 8px }
 .soir-a .alerte small { display: block; font-size: 14px; color: var(--mut) }
@@ -376,6 +404,12 @@ button.lien { min-height: 44px }
 .bande-bas small { display: block; font-size: 13px; color: var(--onm) }
 .bande-bas b { font: 800 23px/1.25 var(--d); font-variant-numeric: tabular-nums }
 .bande-bas p { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+@media (min-width: 700px) { .soir-d { grid-template-columns: auto auto auto; justify-content: start; column-gap: 24px } }
+@media (min-width: 900px) {
+  .org { padding-bottom: 0 }
+  .bande-bas { position: sticky; bottom: 18px; padding-inline: 0; margin-top: 10px }
+  .bande-bas > div { max-width: none }
+}
 @media (max-width: 380px) { .soir-d { padding-left: 14px } }
 
 /* ------------------------------------------------------------------ Feuilles */
@@ -430,6 +464,7 @@ button.lien { min-height: 44px }
 .choix[aria-pressed=true] .tuile { background: var(--yel); color: var(--fixe) }
 .budget-b { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--red) }
 .budget-b i { background: var(--ink); width: 0 }
+.rappel { display: grid; gap: 2px; justify-items: start; padding-block: 12px 4px; font-size: 15px }
 .entre { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600 }
 .rouge { color: var(--red) }
 
@@ -459,8 +494,11 @@ button.lien { min-height: 44px }
 
 /* Restes */
 .reste { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line) }
-.reste > span:last-child { text-align: right; font-size: 14px; color: var(--mut); display: grid }
-.reste > span:last-child b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums }
+.reste small { font-size: 14px; color: var(--mut); margin-left: 6px }
+.reste b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap }
+.annonce { display: flex; align-items: center; gap: 13px; padding: 14px 16px; border-radius: 20px; background: color-mix(in srgb, var(--grn) 14%, var(--bg)); font-weight: 500; line-height: 1.4 }
+.annonce > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--bg); color: var(--grn); flex: none }
+.etiq { padding: 8px 14px; border-radius: 19px; background: var(--surf); font-size: 14px; font-weight: 500 }
 
 /* ------------------------------------------------------------------ Courses */
 .avance { display: grid; gap: 2px }
@@ -574,7 +612,7 @@ button.lien { min-height: 44px }
 .deux-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 
 /* ------------------------------------------------------------------ Cuisine */
-.cuisine { min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg) }
+.en-cuisine { min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg) }
 .cui-h { padding: calc(14px + env(safe-area-inset-top, 0px)) 0 10px }
 .cui-h .w, .cui-m .w, .cui-p .w { max-width: 760px }
 .cui-h .w { display: grid; gap: 12px }
@@ -611,7 +649,13 @@ button.lien { min-height: 44px }
 .avant-l li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line) }
 .avis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
 .avis button { display: grid; justify-items: center; gap: 8px; padding: 16px 6px 13px; border-radius: 20px; background: var(--surf); font-weight: 600; text-align: center }
-.avis button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+.avis button[aria-pressed=true] { background: var(--yel); color: var(--fixe); box-shadow: inset 0 0 0 2px var(--fixe) }
+.note-photo { position: relative; margin-top: -26px }
+.note-photo > .ph { height: 190px }
+.note-photo > .rond { position: absolute; top: 14px; right: 14px; background: #fff; color: var(--fixe) }
+.note-m { padding-top: 18px }
+.note-m h2 { font-size: 27px; font-weight: 800; margin-top: 3px }
+.noter .f-poignee { position: relative; z-index: 1; background: none }
 
 /* ------------------------------------------------------------------ Promos */
 .chercher { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 15px; border-radius: 16px; background: var(--surf); color: var(--mut) }
@@ -644,6 +688,13 @@ button.lien { min-height: 44px }
 @media (min-width: 900px) { .promos-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px } .promos-l > .rayon { break-inside: avoid } .carrousel, .puces.fil { margin-inline: 0; padding-inline: 0 } }
 
 /* ------------------------------------------------------------------ Économies, semaines, année */
+.eco { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 20px; border-radius: 24px; background: var(--band); color: #fff }
+.eco > span:first-child { display: grid; gap: 5px }
+.eco small { font-size: 14px; color: var(--onm) }
+.eco b { font: 800 40px/1.05 var(--d); letter-spacing: -.02em; font-variant-numeric: tabular-nums }
+.eco-b { display: flex; align-items: flex-end; gap: 5px }
+.eco-b i { width: 8px; border-radius: 3px; background: color-mix(in srgb, var(--onm) 45%, transparent) }
+.eco-b i:last-child { background: var(--yel) }
 .gros { font: 800 clamp(48px, 13vw, 76px)/1 var(--d); letter-spacing: -.025em; font-variant-numeric: tabular-nums }
 .rythme { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 22px; background: var(--band); color: #fff }
 .rythme small { display: block; font-size: 14px; color: var(--onm) }

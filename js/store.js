@@ -179,12 +179,16 @@ export async function chargerCompte() {
     supa.from('favoris').select('recette_id, recette, created_at').order('created_at', { ascending: false }),
     supa.from('listes').select('semaine_id, personnes, total, economie, terminee_le, semaines(debut, fin)').not('terminee_le', 'is', null),
   ]);
-  etat.profil = p.data || { prenom: etat.user.user_metadata?.prenom || null, personnes: prefs.personnes, exclusions: prefs.exclusions };
-  etat.profil.exclusions ||= [];
+  if (etat.user?.id !== id) return; // déconnexion pendant la lecture
+  // Sans réseau, ce qu'on savait du compte reste affiché.
+  if (!p.error || !etat.profil) {
+    etat.profil = p.data || { prenom: etat.user.user_metadata?.prenom || null, personnes: prefs.personnes, exclusions: prefs.exclusions };
+    etat.profil.exclusions ||= [];
+  }
   if (p.data) regler({ personnes: p.data.personnes || 4, exclusions: etat.profil.exclusions });
-  etat.admin = !!a.data;
-  etat.favoris = new Map((f.data || []).map(x => [x.recette_id, x.recette]));
-  etat.economies = e.data || [];
+  if (!a.error) etat.admin = !!a.data;
+  if (!f.error) etat.favoris = new Map(f.data.map(x => [x.recette_id, x.recette]));
+  if (!e.error) etat.economies = e.data;
 }
 
 /** À appeler quand la personne se connecte ou se déconnecte. Renvoie true si le compte a changé.

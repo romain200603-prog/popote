@@ -47,8 +47,8 @@ export const segments = (nom, choix, actuel, quoi) => `<div class="segments" rol
   `<button type="button" data-segment="${esc(nom)}" data-v="${esc(v)}" data-k="s-${esc(nom)}-${esc(v)}" aria-pressed="${v === actuel}">${esc(t)}${n != null ? `<small>${esc(n)}</small>` : ''}</button>`).join('')}</div>`;
 
 /** Une puce à toucher, choisie ou non. */
-export const puce = (donnee, valeur, texte, choisie, { avant = '' } = {}) =>
-  `<button type="button" class="puce" data-${donnee}="${esc(valeur)}" data-k="${donnee}-${esc(valeur)}" aria-pressed="${!!choisie}">${avant}${esc(texte)}</button>`;
+export const puce = (donnee, valeur, texte, choisie, { avant = '', lu = '' } = {}) =>
+  `<button type="button" class="puce" data-${donnee}="${esc(valeur)}" data-k="${donnee}-${esc(valeur)}" aria-pressed="${!!choisie}"${lu ? ` aria-label="${esc(lu)}"` : ''}>${avant}${esc(texte)}</button>`;
 
 /** Ligne d'un menu : icône, titre, détail, valeur, chevron. Un lien (href) ou un bouton (act). */
 export function ligneMenu(symbole, titre, { href, act, detail = '', valeur = '', cible = '' } = {}) {

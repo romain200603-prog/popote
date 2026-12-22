@@ -94,15 +94,15 @@ export const quelSoir = p => `${cap(nomDuJour(jourDe(p)))} ${moitie(p)}`;
 
 // ---------------------------------------------------------------- Liste et totaux
 /** Les repas retirés, sous l'identifiant du plat affiché. La liste du compte garde celui du dîner d'origine. */
-const affiches = (r, c, x) => r.map(id => rechanges(c, x).find(p => p.id === x.remplacements[id])?.id ?? id);
-export const retires = () => (etat.semaine ? affiches(etat.liste.retires, etat.semaine.contenu, X()) : []);
+export const retiresAffiches = (r, c, x) => r.map(id => rechanges(c, x).find(p => p.id === x.remplacements[id])?.id ?? id);
+export const retires = () => (etat.semaine ? retiresAffiches(etat.liste.retires, etat.semaine.contenu, X()) : []);
 
 export const totauxListe = () => totaux(contenu() || {}, etat.liste?.personnes ?? 4, retires(), X());
 
 /** La liste avec d'autres extras et d'autres repas retirés (identifiants d'origine). */
 export function totauxSi(x, r = etat.liste.retires, midis = midisActifs()) {
   const c = etat.semaine.contenu;
-  return totaux(effectif(c, x.remplacements, { midis, favoris: x.platsFavoris }), etat.liste.personnes, affiches(r, c, x), x);
+  return totaux(effectif(c, x.remplacements, { midis, favoris: x.platsFavoris }), etat.liste.personnes, retiresAffiches(r, c, x), x);
 }
 
 /** Les articles déjà cochés, ceux du menu et ceux ajoutés à la main. */
@@ -142,7 +142,7 @@ export function annulable(symbole, geste, message) {
   const avant = photo();
   const total = totauxListe().total;
   enGeste = true;
-  try { geste(); } finally { enGeste = false; }
+  try { geste(); accorderHistorique(); } finally { enGeste = false; }
   if (photo() === avant) return;
   const [texte, detail] = message(total, totauxListe().total);
   proposer({
@@ -157,7 +157,7 @@ export function annulable(symbole, geste, message) {
     },
   });
 }
-// historique.js y branche la mise à jour des noms de plats d'une semaine déjà terminée.
+// historique.js y branche la mise à jour des plats d'une semaine déjà terminée.
 let accorderHistorique = () => {};
 export const brancherHistorique = f => { accorderHistorique = f; };
 
@@ -207,7 +207,6 @@ export function remplacer(p, rechange) {
     const remplacements = { ...X().remplacements };
     if (rechange) remplacements[id] = rechange; else delete remplacements[id];
     modifierExtras(nettoyerFavoris({ ...X(), remplacements }));
-    accorderHistorique();
   }, () => {
     const pose = platDuSoir(id);
     return [rechange ? 'Dîner remplacé' : 'Plat d’origine remis', pose ? `${quelSoir(pose)} · ${nomCourt(pose)}` : ''];
@@ -216,7 +215,7 @@ export function remplacer(p, rechange) {
 
 // ---------------------------------------------------------------- Sauter un repas, le réglage « Dîners par semaine »
 /** Ces repas ont été retirés ou remis à la main : le réglage n'y touche plus. */
-const choisirMain = ids => modifierExtras({
+export const choisirMain = ids => modifierExtras({
   retiresOffice: X().retiresOffice.filter(id => !ids.includes(id)),
   choisisMain: [...new Set([...X().choisisMain, ...ids])],
 });

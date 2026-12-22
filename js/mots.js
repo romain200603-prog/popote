@@ -1,5 +1,5 @@
 // Des mots pour parler des plats et des produits, et la recherche sans accents.
-import { nomCourt } from './calc.js';
+import { nomCourt, EXCLUSIONS } from './calc.js';
 
 const NB = '\u00a0';
 export const minuscule = s => (s ? s.charAt(0).toLowerCase() + s.slice(1) : '');
@@ -16,9 +16,9 @@ export function correspond(nom, cherche) {
 
 // ---------------------------------------------------------------- « le hachis », « la tortilla », « l’omelette », « les penne »
 // Le genre se lit sur le premier mot du nom. Un mot absent de la table ne donne rien : jamais d'article deviné.
-const FEMININS = 'blanquette brandade choucroute daube dinde escalope fondue frittata galette lasagne omelette paella pizza poêlée polenta potée purée quiche raclette ratatouille salade soupe tarte tartiflette terrine tortilla truite';
-const PLURIELS = 'boulettes brochettes courgettes crêpes crevettes croquettes endives fajitas falafels gnocchis gnocchi haricots lasagnes lentilles macaronis moules nems nouilles œufs pâtes penne pennes poivrons quenelles raviolis spaghetti spaghettis tacos tagliatelles tomates wraps';
-const MASCULINS = 'bœuf burger cabillaud canard cassoulet chili chou clafoutis colin couscous croque-monsieur curry dahl émincé filet gratin hachis hamburger jambon lapin merlu minestrone parmentier porc pot-au-feu potage poulet ragoût riz risotto rôti sandwich saumon steak tajine taboulé thon velouté veau wok';
+const FEMININS = 'blanquette brandade choucroute crème daube dinde escalope fondue frittata galette laitue lasagne omelette paella pâte pizza poêlée polenta potée pulpe purée quiche raclette ratatouille salade soupe tarte tartiflette terrine tortilla truite';
+const PLURIELS = 'boulettes brochettes carottes champignons courgettes crêpes crevettes croquettes cuisses endives fajitas falafels gnocchis gnocchi haricots lardons lasagnes lentilles macaronis moules nems nouilles œufs oignons pâtes pavés penne pennes poireaux poivrons pommes quenelles raviolis spaghetti spaghettis tacos tagliatelles tomates wraps';
+const MASCULINS = 'bœuf brocoli burger cabillaud canard cassoulet chili chou clafoutis colin couscous croque-monsieur curry dahl émincé emmental filet gratin hachis hamburger jambon lapin merlu minestrone parmentier porc pot-au-feu potage poulet ragoût riz risotto rôti sandwich saumon steak tajine taboulé thon velouté veau wok';
 const GENRES = new Map([[FEMININS, 'f'], [PLURIELS, 'p'], [MASCULINS, 'm']].flatMap(([mots, g]) => mots.split(' ').map(m => [simplifier(m), g])));
 const H_ASPIRES = new Set(['hachis', 'hamburger', 'haricots']);
 
@@ -37,8 +37,17 @@ export function le(s) {
   return `${g === 'f' ? 'la' : 'le'} ${t}`;
 }
 
+/** « du hachis », « de la quiche poireaux-lardons », « de l’omelette », « des penne ». Rien si le premier mot n'est pas dans la table. */
+export function du(s) {
+  const nom = le(s);
+  return nom && nom.replace(/^les /, 'des ').replace(/^le /, 'du ').replace(/^(la |l’)/, 'de $1');
+}
+
 /** « de penne au saumon », « d’omelette ». Devant un h, « de » : « hachis » est le cas courant. */
 export const de = s => `${/^[aeiou]/.test(simplifier(s)) ? 'd’' : 'de '}${minuscule(s)}`;
+
+/** « Contient du porc et du poisson » */
+export const texteContient = tags => `Contient ${tags.map(t => EXCLUSIONS[t]).join(' et ')}`;
 
 /** Ce qu'un article pas trouvé change : « Sans cet article, pas de penne au saumon samedi. » */
 export function phraseManque(repas, mot = 'dîners') {
@@ -67,9 +76,9 @@ export function suggestions(texte, promos, presents = []) {
 }
 
 // ---------------------------------------------------------------- Produits de tous les jours, souvent déjà à la maison
-/** nom : comme un ingrédient, pour le relier à un article ; partitif : « des oignons » ; g : ce qui en sort (« Il sort… ») */
+/** nom : comme un ingrédient, pour le relier à un article ; partitif : « des oignons » ; g : genre et nombre (m, f, mp, fp) */
 export const PRODUITS_COURANTS = [
-  ['Oignon', 'des oignons', 'p'], ['Œufs', 'des œufs', 'p'], ['Ail', 'de l’ail', 'm'], ['Échalote', 'des échalotes', 'p'],
+  ['Oignon', 'des oignons', 'mp'], ['Œufs', 'des œufs', 'mp'], ['Ail', 'de l’ail', 'm'], ['Échalote', 'des échalotes', 'fp'],
   ['Beurre', 'du beurre', 'm'], ['Lait', 'du lait', 'm'], ['Farine', 'de la farine', 'f'], ['Sucre', 'du sucre', 'm'],
   ['Huile d’olive', 'de l’huile d’olive', 'f'], ['Huile', 'de l’huile', 'f'], ['Moutarde', 'de la moutarde', 'f'],
 ].map(([nom, partitif, g]) => ({ nom, partitif, g }));

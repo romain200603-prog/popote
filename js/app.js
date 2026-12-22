@@ -1,6 +1,6 @@
 // Démarrage du site : connexion, chargement de la semaine et navigation entre les pages.
 import { supa } from './supa.js';
-import { etat, chargerSemaine, chargerListe, definirUtilisateur, surChangement } from './store.js';
+import { etat, chargerSemaine, chargerListe, chargerCompte, definirUtilisateur, surChangement } from './store.js';
 import { $, $$, esc, toast, vide, BASE } from './ui.js';
 import { icone } from './icones.js';
 import { ceJour } from './dates.js';
@@ -8,6 +8,7 @@ import { brancher, naviguer, peutQuitter, libererQuitter } from './nav.js';
 import { brancherBandeau, retirer as retirerBandeau } from './bandeau.js';
 import { feuilleOuverte, fermerFeuille } from './feuille.js';
 import { appliquerDiners, articlesRestants, listeChangee } from './magasin.js';
+import { accorder } from './historique.js';
 
 // Chaque adresse : [motif, fichier de la vue, fonction, rubrique du menu, { acces, plein }]
 // plein : la page se passe de l'en-tête, des onglets et du pied (« tout »), ou seulement sur téléphone
@@ -29,8 +30,9 @@ const ROUTES = [
   [/^\/annee$/, 'annee', 'annee', 'profil', { plein: 'tout' }],
   [/^\/semaines$/, 'semaines', 'semaines', 'profil'],
   [/^\/semaines\/([0-9a-f-]{36})$/, 'semaines', 'semaine', 'profil'],
-  [/^\/semaines\/([0-9a-f-]{36})\/([a-z0-9-]+)$/, 'recette', 'recettePassee', 'profil', { plein: 'barre' }],
+  [/^\/semaines\/([0-9a-f-]{36})\/([a-z0-9-]+)$/, 'recette', 'recettePassee', 'profil', { plein: 'tel' }],
   [/^\/favoris$/, 'favoris', 'favoris', 'profil'],
+  [/^\/favoris\/([a-z0-9-]+)$/, 'recette', 'recetteFavorite', 'profil', { plein: 'barre', acces: 'connecte' }],
   [/^\/compte$/, 'compte', 'compte', 'compte', { acces: 'connecte' }],
   [/^\/connexion$/, 'auth', 'connexion', 'compte'],
   [/^\/inscription$/, 'auth', 'inscription', 'compte'],
@@ -102,7 +104,8 @@ async function afficher({ garder = false } = {}) {
     vue.onclick = e => { if (e.target.closest('.btn')) location.reload(); };
     return;
   }
-  const ctx = { params: r.params, query: new URLSearchParams(location.search), rerendre: () => afficher({ garder: true }) };
+  // garder : la même page redessinée ; ici : la personne est encore sur cette page.
+  const ctx = { params: r.params, query: new URLSearchParams(location.search), garder, ici: () => t === tour, rerendre: () => afficher({ garder: true }) };
   const fin = await mod[r.fn](vue, ctx);
   if (typeof fin === 'function') { if (t === tour) nettoyer = fin; else fin(); }
   if (garder && t === tour) {
@@ -170,6 +173,8 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href]');
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   if (a.target || a.hasAttribute('download')) return;
+  // « Retour » : la page d'où l'on vient, si elle est du site.
+  if ('retour' in a.dataset && entree > 0) { e.preventDefault(); history.back(); return; }
   // Ancre de la page (lien d'évitement) : avec la balise <base>, le navigateur changerait de page.
   const brut = a.getAttribute('href');
   if (brut.startsWith('#')) {
@@ -189,12 +194,15 @@ document.addEventListener('click', e => {
 const PERIME = 10 * 60 * 1000;
 let charge = { quand: 0, jour: '' };
 
-/** La semaine et la liste, puis le réglage « Dîners par semaine ». */
+/** Ce qui suit un chargement : le réglage « Dîners par semaine », et la semaine terminée dans l'historique. */
+const mettreAJour = () => { appliquerDiners(); accorder(); };
+
+/** La semaine, la liste et le compte. */
 async function charger() {
   charge = { quand: Date.now(), jour: ceJour() };
   try { await chargerSemaine(); } catch (e) { console.error(e); etat.erreurSemaine = !etat.semaine; }
-  await chargerListe().catch(console.error);
-  appliquerDiners();
+  await Promise.allSettled([chargerListe(), chargerCompte()]);
+  mettreAJour();
 }
 
 let relecture = null;
@@ -236,7 +244,7 @@ async function demarrer() {
         majEntete();
         if (premier) { premier = false; resoudre(); return; }
         if (evenement === 'PASSWORD_RECOVERY') return naviguer('/nouveau-mot-de-passe', { remplacer: true });
-        if (change) { appliquerDiners(); afficher({ garder: true }); }
+        if (change) { mettreAJour(); afficher({ garder: true }); }
       }, 0);
     });
   });
@@ -248,7 +256,7 @@ async function demarrer() {
     pret,
   ]);
   if (etat.semaine) await chargerListe().catch(console.error);
-  appliquerDiners();
+  mettreAJour();
   majPastille();
 
   if (lien.type || lien.erreur) history.replaceState({ entree }, '', location.pathname + location.search);
