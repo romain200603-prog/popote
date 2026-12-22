@@ -3,9 +3,11 @@ import { supa } from '../supa.js';
 import { etat, chargerSemaine, chargerListe } from '../store.js';
 import { valider, totaux, prixParPersonne, UNITES, RAYONS, platsTries } from '../calc.js';
 import { esc, euros, toast, confirmer, traduire, nombre, slug, ajouterJours, dateLocale, versISO, fmtDate, periode, cap, vide, image, NB } from '../ui.js';
-import { adressePhoto } from '../photos.js';
+import { adressePhoto, imagePlat } from '../photos.js';
+import { icone } from '../icones.js';
 import { naviguer, surQuitter } from '../nav.js';
 import { reserve } from './pages.js';
+import { lire, ecrire as garder } from '../prefs.js';
 import { CONFIG } from '../config.js';
 
 const IMAGES = ['assiette', 'bolo', 'carbonara', 'curry', 'hachis', 'omelette', 'penne', 'penne-tomate', 'poulet', 'quiche', 'riz', 'salade-riz', 'tortilla', 'veloute'];
@@ -35,7 +37,8 @@ const tousLesPlats = c => SORTES.flatMap(g => c[g] || []);
 const prochainJeudi = () => { const d = new Date(); d.setDate(d.getDate() + ((4 - d.getDay() + 7) % 7)); return versISO(d); };
 const virgule = n => (n == null || n === '' ? '' : String(n).replace('.', ','));
 const messageBase = err => (err?.code === '23505' ? 'Une autre semaine commence déjà ce jour-là.'
-  : err?.code === '23514' ? 'Ces dates ne sont pas valables : la semaine dure de 1 à 14 jours.' : traduire(err));
+  : err?.code === '23514' ? 'Ces dates ne sont pas valables : la semaine dure de 1 à 14 jours.'
+    : err?.code === 'sans-effet' ? 'Rien n’a été enregistré : reconnecte-toi, puis réessaie. Tes modifications restent sur cet appareil.' : traduire(err));
 
 // ---------------------------------------------------------------- Liste des semaines
 export async function semaines(el) {
@@ -160,11 +163,21 @@ async function preparerPhoto(fichier) {
 const unique = (base, pris) => { let id = base || 'element'; let k = 2; while (pris.has(id)) id = `${base}-${k++}`; return id; };
 const NUMERIQUES = new Set(['prix', 'prix_normal', 'minutes', 'q', 'part']);
 
+// Les modifications pas encore enregistrées restent aussi sur l'appareil : un téléphone ferme volontiers une page
+// laissée de côté, le temps de regarder le prospectus.
+const COPIE = id => `popote:admin:${id}`;
+/** « aujourd'hui à 10:32 », « jeudi 24 décembre à 10:32 ». */
+const moment = t => {
+  const d = new Date(t);
+  const jour = versISO(d) === versISO(new Date()) ? 'aujourd’hui' : fmtDate(versISO(d), { weekday: 'long', day: 'numeric', month: 'long' });
+  return `${jour} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+};
+
 export async function editeur(el, ctx) {
   if (!etat.admin) return reserve(el);
   const id = ctx.params[0];
   el.innerHTML = '<div class="chargement">Chargement…</div>';
-  const { data, error } = await supa.from('semaines').select('id, debut, fin, statut, contenu').eq('id', id).maybeSingle();
+  const { data, error } = await supa.from('semaines').select('id, debut, fin, statut, updated_at, contenu').eq('id', id).maybeSingle();
   if (error || !data) { el.innerHTML = vide('Semaine introuvable', error ? traduire(error) : 'Elle a peut-être été supprimée.', '<a class="btn" href="admin">Toutes les semaines</a>'); return; }
   const S = { ...data, contenu: normaliser(structuredClone(data.contenu)) };
   let modifie = false;
@@ -174,6 +187,23 @@ export async function editeur(el, ctx) {
   let signales = lus.error ? [] : lus.data;
   /** Articles dont le prix a été mis depuis un signalement : leurs signalements passent « corrigés » à l'enregistrement. */
   const aCorriger = new Map();
+
+  /** Ce qui partirait dans la base, pour comparer deux versions. */
+  const version = s => JSON.stringify([s.debut, s.fin, aEnregistrer(s.contenu)]);
+  const garderCopie = () => garder(COPIE(id), { quand: Date.now(), base: S.updated_at, debut: S.debut, fin: S.fin, contenu: aEnregistrer(S.contenu), corriges: [...aCorriger] });
+  const copie = lire(COPIE(id));
+  const reprendreCopie = () => {
+    Object.assign(S, { debut: copie.debut, fin: copie.fin, contenu: normaliser(structuredClone(copie.contenu)) });
+    for (const [a, p] of copie.corriges || []) aCorriger.set(a, p);
+    modifie = true;
+  };
+  /** Une copie retrouvée en ouvrant la page : 'revenue', ou 'depassee' si la semaine a été enregistrée ailleurs depuis. */
+  let retrouvee = '';
+  if (copie) {
+    if (version({ ...copie, contenu: normaliser(structuredClone(copie.contenu)) }) === version(S)) garder(COPIE(id), null);
+    else if (copie.base === data.updated_at) { reprendreCopie(); retrouvee = 'revenue'; }
+    else retrouvee = 'depassee';
+  }
   document.title = `Semaine du ${fmtDate(S.debut, { day: 'numeric', month: 'long' })} · Admin PopoteMenu`;
 
   /** Premier jour de la semaine sans plat de ce groupe (pour un nouveau midi), sinon le premier jour. */
@@ -183,39 +213,57 @@ export async function editeur(el, ctx) {
   };
 
   const etatSauve = txt => { const n = el.querySelector('#etat-sauve'); if (n) n.textContent = txt; };
-  const marquer = () => { modifie = true; etatSauve('Modifications non enregistrées'); };
+  const marquer = () => { modifie = true; etatSauve('Modifications non enregistrées'); garderCopie(); };
 
   const optArticles = sel => `<option value="">Choisir…</option>${S.contenu.articles.map(a => `<option value="${esc(a.id)}"${a.id === sel ? ' selected' : ''}>${esc(a.nom || 'Sans nom')}${a.format ? ` · ${esc(a.format)}` : ''}</option>`).join('')}`;
   const champ = (label, f, html) => `<div class="champ"><label for="f-${f}">${label}</label>${html}</div>`;
   const texte = (f, v, extra = '') => `<input id="f-${f}" type="text" data-f="${f}" data-k="${f}" value="${esc(v)}"${extra}>`;
 
+  /** Une case d'une ligne : l'intitulé se lit sur téléphone ; sur grand écran, la ligne d'en-tête le remplace. */
+  const carreau = (intitule, html) => `<label class="cs"><span>${intitule}</span>${html}</label>`;
+
   const ligneArticle = (a, i) => `<div class="art-l">
     <input type="text" aria-label="Article" placeholder="Article" data-f="articles.${i}.nom" data-k="articles.${i}.nom" value="${esc(a.nom)}">
-    <input type="text" aria-label="Format" placeholder="Format, ex. 1 kg" data-f="articles.${i}.format" data-k="articles.${i}.format" value="${esc(a.format)}">
-    <select aria-label="Rayon" data-f="articles.${i}.rayon" data-k="articles.${i}.rayon">${[...new Set([...RAYONS, a.rayon])].map(r => `<option${r === a.rayon ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>
-    <input type="text" inputmode="decimal" aria-label="Prix en euros" placeholder="Prix €" data-f="articles.${i}.prix" data-k="articles.${i}.prix" value="${esc(virgule(a.prix || ''))}">
-    <input type="text" inputmode="decimal" aria-label="Prix normal en euros, vide si pas en promo" placeholder="Normal €" data-f="articles.${i}.prix_normal" data-k="articles.${i}.prix_normal" value="${esc(virgule(a.prix_normal))}">
-    <button type="button" class="x" data-act="suppr-art" data-i="${i}" aria-label="Supprimer l’article ${esc(a.nom || i + 1)}">×</button></div>`;
+    ${carreau('Format', `<input type="text" aria-label="Format" placeholder="Ex. : 1 kg" data-f="articles.${i}.format" data-k="articles.${i}.format" value="${esc(a.format)}">`)}
+    ${carreau('Rayon', `<select aria-label="Rayon" data-f="articles.${i}.rayon" data-k="articles.${i}.rayon">${[...new Set([...RAYONS, a.rayon])].map(r => `<option${r === a.rayon ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`)}
+    ${carreau('Prix', `<input type="text" inputmode="decimal" aria-label="Prix en euros" placeholder="0,00" data-f="articles.${i}.prix" data-k="articles.${i}.prix" value="${esc(virgule(a.prix || ''))}">`)}
+    ${carreau('Prix normal', `<input type="text" inputmode="decimal" aria-label="Prix normal en euros, vide si pas en promo" placeholder="Aucun" data-f="articles.${i}.prix_normal" data-k="articles.${i}.prix_normal" value="${esc(virgule(a.prix_normal))}">`)}
+    <button type="button" class="x" data-act="suppr-art" data-i="${i}" aria-label="Supprimer l’article ${esc(a.nom || i + 1)}">${icone('croix', 18)}</button></div>`;
 
   const ligneIng = (s, g, i, j) => `<div class="ing-l">
     <select aria-label="Article de la semaine" data-f="${s}.${i}.ingredients.${j}.article" data-k="${s}.${i}.ingredients.${j}.article">${optArticles(g.article)}</select>
-    <input type="text" aria-label="Nom affiché dans la recette" placeholder="Nom affiché" data-f="${s}.${i}.ingredients.${j}.nom" data-k="${s}.${i}.ingredients.${j}.nom" value="${esc(g.nom || '')}">
-    <input type="text" inputmode="decimal" aria-label="Quantité" placeholder="Quantité" data-f="${s}.${i}.ingredients.${j}.q" data-k="${s}.${i}.ingredients.${j}.q" value="${esc(virgule(g.q || ''))}">
-    <select aria-label="Unité" data-f="${s}.${i}.ingredients.${j}.u" data-k="${s}.${i}.ingredients.${j}.u">${UNITES.map(u => `<option${u === g.u ? ' selected' : ''}>${u}</option>`).join('')}</select>
-    <input type="text" inputmode="decimal" aria-label="Part du paquet utilisée" placeholder="Part" data-f="${s}.${i}.ingredients.${j}.part" data-k="${s}.${i}.ingredients.${j}.part" value="${esc(virgule(g.part || ''))}">
-    <button type="button" class="x" data-act="suppr-ing" data-g="${s}" data-i="${i}" data-j="${j}" aria-label="Supprimer l’ingrédient">×</button></div>`;
+    ${carreau('Nom affiché', `<input type="text" aria-label="Nom affiché dans la recette" placeholder="Comme l’article" data-f="${s}.${i}.ingredients.${j}.nom" data-k="${s}.${i}.ingredients.${j}.nom" value="${esc(g.nom || '')}">`)}
+    ${carreau('Quantité', `<input type="text" inputmode="decimal" aria-label="Quantité" data-f="${s}.${i}.ingredients.${j}.q" data-k="${s}.${i}.ingredients.${j}.q" value="${esc(virgule(g.q || ''))}">`)}
+    ${carreau('Unité', `<select aria-label="Unité" data-f="${s}.${i}.ingredients.${j}.u" data-k="${s}.${i}.ingredients.${j}.u">${UNITES.map(u => `<option${u === g.u ? ' selected' : ''}>${u}</option>`).join('')}</select>`)}
+    ${carreau('Part du paquet', `<input type="text" inputmode="decimal" aria-label="Part du paquet utilisée" data-f="${s}.${i}.ingredients.${j}.part" data-k="${s}.${i}.ingredients.${j}.part" value="${esc(virgule(g.part || ''))}">`)}
+    <button type="button" class="x" data-act="suppr-ing" data-g="${s}" data-i="${i}" data-j="${j}" aria-label="Supprimer l’ingrédient">${icone('croix', 18)}</button></div>`;
 
   const optImages = v => {
     const connue = IMAGES.some(n => v === `img/plats/${n}.svg`);
     return `${connue ? '' : `<option value="${esc(v)}" selected>Autre image</option>`}${IMAGES.map(n => `<option value="img/plats/${n}.svg"${v === `img/plats/${n}.svg` ? ' selected' : ''}>${n}</option>`).join('')}`;
   };
 
+  /** Les plats dépliés, gardés d'un dessin à l'autre. */
+  const ouverts = new Set();
+  /** Il manque quelque chose à ce plat : les règles du contrôle, appliquées à lui seul. */
+  const incomplet = (s, p) => {
+    const sans = { ...S.contenu, plats: [], midis: [], rechanges: [] };
+    return valider({ ...sans, [s]: [p] }, S.debut, S.fin).erreurs.length > valider(sans, S.debut, S.fin).erreurs.length;
+  };
+  /** L'en-tête d'un plat replié : son jour (ou son temps, pour un plat de rechange), son nom, et s'il reste à compléter. */
+  const titrePlat = (s, p) => {
+    const G = GROUPES[s];
+    const quand = G.jour ? (p.jour ? cap(fmtDate(p.jour, { weekday: 'long', day: 'numeric' })) : 'Sans jour') : `${p.minutes || 0} min`;
+    return `<small>${esc(quand)}${incomplet(s, p) ? ' · <span class="manque">à compléter</span>' : ''}</small>${esc(p.nom || G.nouveau)}`;
+  };
+
   const blocPlat = s => (p, i) => {
     const G = GROUPES[s];
     const k = `${s}.${i}`;
     const photo = adressePhoto(p);
-    return `<div class="plat-ed">
-    <h3>${esc(p.nom || G.nouveau)}<button type="button" class="x" data-act="suppr-plat" data-g="${s}" data-i="${i}" aria-label="Supprimer ${G.ce}">×</button></h3>
+    return `<details class="plat-ed" data-g="${s}" data-i="${i}"${ouverts.has(p) ? ' open' : ''}>
+    <summary>${imagePlat(p, { classe: 'v52' })}<h3>${titrePlat(s, p)}</h3>${icone('chevron', 18)}</summary>
+    <div class="plat-c">
     <div class="ed-grille">
       ${champ(G.nom, `${k}.nom`, texte(`${k}.nom`, p.nom))}
       ${G.jour ? champ('Jour', `${k}.jour`, `<input id="f-${k}.jour" type="date" data-f="${k}.jour" data-k="${k}.jour" value="${esc(p.jour)}" min="${esc(S.debut)}" max="${esc(S.fin)}">`) : ''}
@@ -242,7 +290,9 @@ export async function editeur(el, ctx) {
     </div>
     ${champ('Dans le placard, séparés par des virgules', `${k}.placard`, texte(`${k}.placard`, p.placard.join(', ')))}
     ${champ('Étapes, une par ligne', `${k}.etapes`, `<textarea id="f-${k}.etapes" data-f="${k}.etapes" data-k="${k}.etapes">${esc(p.etapes.join('\n'))}</textarea>`)}
-  </div>`;
+    <div class="acts"><button type="button" class="btn sec" data-act="replier">Replier</button>
+      <button type="button" class="btn danger" data-act="suppr-plat" data-g="${s}" data-i="${i}">Supprimer ${G.ce}</button></div>
+    </div></details>`;
   };
 
   /** Un bloc par article signalé : les prix vus, du plus souvent signalé au moins souvent (puis du plus récent). */
@@ -280,10 +330,16 @@ export async function editeur(el, ctx) {
     const L = S.contenu[s];
     return `<section><h2>${G.titre} · ${L.length}</h2>
           ${G.note ? `<p class="note">${esc(G.note)}</p>` : ''}
-          ${L.map(blocPlat(s)).join('')}
+          ${L.length ? `<div class="plats-ed">${L.map(blocPlat(s)).join('')}</div>` : ''}
           <div><button type="button" class="btn sec" data-act="ajout-plat" data-g="${s}">${G.ajout}</button></div>
         </section>`;
   };
+
+  const blocCopie = () => (!retrouvee ? '' : `<div class="alerte mt16" id="copie"><p>${icone('info', 18)}<span>${retrouvee === 'revenue'
+    ? `Les modifications faites ${esc(moment(copie.quand))}, pas encore enregistrées, sont revenues.`
+    : `Des modifications faites ${esc(moment(copie.quand))} sont restées sur cet appareil. La semaine a été enregistrée ailleurs depuis.`}</span></p>
+    <div class="acts">${retrouvee === 'revenue' ? '' : '<button type="button" class="btn sec" data-act="copie-reprendre">Reprendre mes modifications</button>'}
+      <button type="button" class="btn sec" data-act="copie-oublier">${retrouvee === 'revenue' ? 'Revenir à la version enregistrée' : 'Les oublier'}</button></div></div>`);
 
   const dessiner = () => {
     const c = S.contenu;
@@ -291,6 +347,7 @@ export async function editeur(el, ctx) {
       <a class="back" href="admin">← Toutes les semaines</a>
       <div class="tete"><h1 tabindex="-1">Semaine ${esc(periode(S.debut, S.fin))}</h1>
       <p class="sub"><span class="statut ${S.statut}">${S.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span> ${S.statut === 'publiee' ? 'Visible par tout le monde.' : 'Visible seulement par toi.'}</p></div>
+      ${blocCopie()}
       <div class="ed">
         <section><h2>La semaine</h2>
           <div class="ed-grille">
@@ -316,11 +373,11 @@ export async function editeur(el, ctx) {
           <textarea id="json-im" aria-label="JSON à importer" placeholder="Colle ici le JSON d’une semaine"></textarea>
           <div class="acts"><button type="button" class="btn sec" data-act="importer-json">Remplacer la semaine par ce JSON</button></div>
         </details>
+        <div><button type="button" class="btn danger" data-act="suppr-semaine">Supprimer cette semaine</button></div>
       </div>
       <div class="barre">
         <button type="button" class="btn ink" data-act="enregistrer" data-k="enregistrer">Enregistrer</button>
         ${S.statut === 'publiee' ? '<button type="button" class="btn sec" data-act="depublier">Dépublier</button>' : '<button type="button" class="btn" data-act="publier" data-k="publier">Publier</button>'}
-        <button type="button" class="btn danger" data-act="suppr-semaine">Supprimer</button>
         <span class="note" id="etat-sauve" role="status">${modifie ? 'Modifications non enregistrées' : ''}</span>
       </div>
     </div>`;
@@ -361,8 +418,12 @@ export async function editeur(el, ctx) {
     box.innerHTML = `${resume}
       ${v.erreurs.length ? `<ul class="msgs">${v.erreurs.map(m => `<li class="e">${esc(m)}</li>`).join('')}</ul>` : '<p class="ok">Aucune erreur : la semaine peut être publiée.</p>'}
       ${v.alertes.length ? `<ul class="msgs">${v.alertes.map(m => `<li class="a">${esc(m)}</li>`).join('')}</ul>` : ''}`;
-    const pub = el.querySelector('[data-act=publier]');
-    if (pub) pub.disabled = v.erreurs.length > 0;
+    // Le bouton grisé reste actif : il mène à ce qu'il faut corriger.
+    el.querySelector('[data-act=publier]')?.setAttribute('aria-disabled', v.erreurs.length > 0);
+    for (const d of el.querySelectorAll('.plat-ed')) {
+      const p = c[d.dataset.g][Number(d.dataset.i)];
+      if (p) d.querySelector('h3').innerHTML = titrePlat(d.dataset.g, p);
+    }
   }
 
   function ecrire(f, input) {
@@ -415,6 +476,22 @@ export async function editeur(el, ctx) {
 
   dessiner();
 
+  // La page sert à toutes les vues : ces deux écoutes s'arrêtent en la quittant.
+  const fin = new AbortController();
+  // « toggle » ne remonte pas : on l'attrape à la descente.
+  el.addEventListener('toggle', e => {
+    const { g, i } = e.target.dataset;
+    const p = GROUPES[g] && S.contenu[g][Number(i)];
+    if (p) ouverts[e.target.open ? 'add' : 'delete'](p);
+  }, { capture: true, signal: fin.signal });
+
+  // Au doigt, toucher un nombre le sélectionne : le nouveau prix remplace l'ancien sans rien effacer.
+  el.addEventListener('focusin', e => {
+    const n = e.target;
+    if (n.inputMode !== 'decimal' || !matchMedia('(pointer: coarse)').matches) return;
+    setTimeout(() => { if (document.activeElement === n) n.setSelectionRange(0, n.value.length); });
+  }, { signal: fin.signal });
+
   el.oninput = e => {
     const f = e.target.dataset.f;
     if (!f) return;
@@ -458,6 +535,7 @@ export async function editeur(el, ctx) {
       case 'ajout-plat': {
         const G = GROUPES[s];
         c[s].push({ id: `nouveau-${Math.random().toString(36).slice(2, 7)}`, ...(G.jour ? { jour: jourLibre(s) } : {}), nom: '', minutes: G.minutes, image: 'img/plats/assiette.svg', teinte: '#F2F4EF', tags: [], ingredients: [{ article: '', q: 0, u: 'g', part: 0 }], placard: [], etapes: [] });
+        ouverts.add(c[s].at(-1));
         marquer(); dessiner();
         el.querySelector(`[data-k="${s}.${c[s].length - 1}.nom"]`)?.focus();
         return;
@@ -466,6 +544,12 @@ export async function editeur(el, ctx) {
         if (!(await confirmer({ titre: `Supprimer ${GROUPES[s].ce} ?`, texte: c[s][i].nom || 'Plat sans nom', ok: 'Supprimer', danger: true }))) return;
         c[s].splice(i, 1);
         marquer(); return redessiner();
+      case 'replier': {
+        const d = b.closest('.plat-ed');
+        d.open = false;
+        d.querySelector('summary').focus({ preventScroll: true });
+        return d.scrollIntoView({ block: 'nearest' });
+      }
       case 'choisir-photo':
         el.querySelector(`[data-photo="${s}.${i}"]`)?.click();
         return;
@@ -508,12 +592,14 @@ export async function editeur(el, ctx) {
         b.disabled = false;
         return;
       case 'publier': {
-        if (controle().erreurs.length) return toast('Corrige d’abord les erreurs du contrôle.');
+        if (controle().erreurs.length) {
+          el.querySelector('#apercu').scrollIntoView({ block: 'center' });
+          return toast('Corrige d’abord les points en rouge.');
+        }
         if (!(await confirmer({ titre: 'Publier cette semaine ?', texte: 'Elle sera visible par tout le monde, sur le site et dans l’app.', ok: 'Publier' }))) return;
         try {
           await enregistrer();
-          const { error: err } = await supa.from('semaines').update({ statut: 'publiee', publiee_le: new Date().toISOString() }).eq('id', S.id);
-          if (err) throw err;
+          await ecrireBase({ statut: 'publiee', publiee_le: new Date().toISOString() });
           S.statut = 'publiee';
           await rafraichirSite();
           toast('Semaine publiée.');
@@ -523,8 +609,7 @@ export async function editeur(el, ctx) {
       }
       case 'depublier': {
         if (!(await confirmer({ titre: 'Dépublier cette semaine ?', texte: 'Elle disparaîtra du site et de l’app, sans être effacée.', ok: 'Dépublier' }))) return;
-        const { error: err } = await supa.from('semaines').update({ statut: 'brouillon' }).eq('id', S.id);
-        if (err) return toast(messageBase(err));
+        try { await ecrireBase({ statut: 'brouillon' }); } catch (err) { return toast(messageBase(err)); }
         S.statut = 'brouillon';
         await rafraichirSite();
         toast('Semaine dépubliée.');
@@ -535,10 +620,27 @@ export async function editeur(el, ctx) {
         const { error: err } = await supa.from('semaines').delete().eq('id', S.id);
         if (err) return toast(messageBase(err));
         modifie = false;
+        garder(COPIE(id), null);
         await rafraichirSite();
         toast('Semaine supprimée.');
         return naviguer('/admin', { remplacer: true });
       }
+      case 'copie-reprendre':
+        reprendreCopie();
+        retrouvee = '';
+        marquer(); dessiner();
+        return toast('Tes modifications sont revenues. Enregistre la semaine pour les garder.');
+      case 'copie-oublier':
+        if (retrouvee === 'revenue') {
+          if (!(await confirmer({ titre: 'Revenir à la version enregistrée ?', texte: 'Tout ce que tu as changé depuis le dernier enregistrement sera perdu.', ok: 'Revenir', danger: true }))) return;
+          Object.assign(S, { debut: data.debut, fin: data.fin, contenu: normaliser(structuredClone(data.contenu)) });
+          aCorriger.clear();
+          ouverts.clear();
+          modifie = false;
+        }
+        retrouvee = '';
+        if (!modifie) garder(COPIE(id), null);
+        return dessiner();
       case 'copier-json': {
         const json = JSON.stringify({ debut: S.debut, fin: S.fin, ...aEnregistrer(S.contenu) }, null, 2);
         try { await navigator.clipboard.writeText(json); toast('JSON copié.'); }
@@ -586,11 +688,27 @@ export async function editeur(el, ctx) {
     }
   }
 
-  async function enregistrer() {
-    const { error: err } = await supa.from('semaines').update({ debut: S.debut, fin: S.fin, contenu: aEnregistrer(S.contenu) }).eq('id', S.id);
+  /** Change la semaine dans la base. Sans ligne touchée (connexion expirée, semaine effacée), Supabase ne signale pas d'erreur : on le vérifie. */
+  async function ecrireBase(champs) {
+    const { data: ecrite, error: err } = await supa.from('semaines').update(champs).eq('id', S.id).select('updated_at').maybeSingle();
     if (err) throw err;
-    modifie = false;
-    etatSauve(`Enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`);
+    if (!ecrite) throw { code: 'sans-effet' };
+    S.updated_at = ecrite.updated_at;
+    if (modifie) garderCopie();
+  }
+
+  async function enregistrer() {
+    const envoyee = version(S);
+    await ecrireBase({ debut: S.debut, fin: S.fin, contenu: aEnregistrer(S.contenu) });
+    retrouvee = '';
+    el.querySelector('#copie')?.remove();
+    // Ce qui a été tapé pendant l'envoi reste à enregistrer.
+    if (version(S) !== envoyee) marquer();
+    else {
+      modifie = false;
+      garder(COPIE(id), null);
+      etatSauve(`Enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`);
+    }
     if (!aCorriger.size) return;
     const ids = signales.filter(r => aCorriger.has(r.article_id)).map(r => r.id);
     const { error: e2 } = await supa.from('signalements').update({ statut: 'corrige', traite_le: new Date().toISOString() }).in('id', ids);
@@ -604,8 +722,13 @@ export async function editeur(el, ctx) {
     try { await chargerSemaine(); await chargerListe(); } catch { /* le site se remettra à jour au prochain chargement */ }
   }
 
-  surQuitter(async () => !modifie || confirmer({ titre: 'Quitter sans enregistrer ?', texte: 'Tes modifications de cette semaine seront perdues.', ok: 'Quitter', danger: true }));
+  surQuitter(async () => {
+    if (!modifie) return true;
+    const oui = await confirmer({ titre: 'Quitter sans enregistrer ?', texte: 'Tes modifications de cette semaine seront perdues.', ok: 'Quitter', danger: true });
+    if (oui) garder(COPIE(id), null);
+    return oui;
+  });
   const avantDepart = e => { if (modifie) { e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', avantDepart);
-  return () => removeEventListener('beforeunload', avantDepart);
+  return () => { removeEventListener('beforeunload', avantDepart); fin.abort(); };
 }

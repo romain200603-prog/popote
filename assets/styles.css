@@ -913,25 +913,45 @@ input[aria-invalid=true] { border-color: var(--red) }
 .a-sems .btn.sec { background: var(--haut) }
 .statut { display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--surf2) }
 .statut.publiee { background: var(--grn); color: var(--bg) }
-.ed { display: grid; gap: 30px; margin-top: 8px }
+.ed { display: grid; gap: 30px; margin-top: 22px }
 .ed > section { display: grid; gap: 14px }
 .ed h2 { font-size: 24px }
 .ed-grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) }
 .art-t { display: none; font-size: 13px; color: var(--mut); font-weight: 600 }
 .art-l, .art-t { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.5fr) 96px 96px 44px; gap: 8px; align-items: center }
 .art-l { display: grid }
-.ing-l, .ing-t { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) 90px 100px 90px 44px; gap: 8px; align-items: center }
+.ing-l, .ing-t { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) 90px 100px 108px 44px; gap: 8px; align-items: center }
 .ing-l { display: grid }
 .ing-t { display: none; font-size: 13px; color: var(--mut); font-weight: 600 }
-@media (min-width: 900px) { .art-t, .ing-t { display: grid } }
-@media (max-width: 899px) {
-  .art-l, .ing-l { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--surf); padding: 10px; border-radius: 14px }
-  .art-l > :first-child, .ing-l > :first-child { grid-column: 1 / -1 }
-  .art-l .x, .ing-l .x { justify-self: end }
-}
+@media (min-width: 900px) { .art-t, .ing-t { display: grid } .cs > span { display: none } }
 .art-l input, .art-l select, .ing-l input, .ing-l select { min-height: 44px; padding: 8px 10px }
-.plat-ed { border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; display: grid; gap: 14px }
-.plat-ed h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+/* La même flèche dans tous les navigateurs. */
+.ed select { appearance: none; -webkit-appearance: none; padding-right: 30px; text-overflow: ellipsis; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8a83' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 15px }
+/* Sur téléphone, une carte par article : le nom et la croix, puis les cases avec leur intitulé. */
+@media (max-width: 899px) {
+  .art-l, .ing-l { position: relative; gap: 8px; padding: 10px; border-radius: 16px; background: var(--surf) }
+  .art-l { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) }
+  .ing-l { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .art-l > :first-child, .ing-l > :first-child { grid-column: 1 / -1; width: calc(100% - 42px); font-weight: 600 }
+  .ing-l > :first-child + .cs { grid-column: 1 / -1 }
+  .cs > span { display: block; margin: 0 0 3px 2px; font-size: 12.5px; line-height: 1.3; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .art-l .x, .ing-l .x { position: absolute; top: 10px; right: 5px }
+}
+/* Un plat replié montre sa photo, son jour et son nom. */
+.plats-ed { display: grid; gap: 8px }
+.plat-ed { border: 1.5px solid var(--line); border-radius: 20px; scroll-margin-bottom: 150px }
+.plat-ed > summary { display: flex; align-items: center; gap: 12px; padding: 9px 14px 9px 9px; border-radius: 18px; cursor: pointer; list-style: none }
+.plat-ed > summary::-webkit-details-marker { display: none }
+.plat-ed > summary > .ico { flex: none; color: var(--mut); transition: rotate .2s }
+.plat-ed[open] > summary > .ico { rotate: 90deg }
+.plat-ed h3 { flex: 1; min-width: 0; font-size: 17px; line-height: 1.25 }
+.plat-ed h3 small { display: block; margin-bottom: 1px; font: 500 13.5px/1.35 var(--t); letter-spacing: 0; color: var(--mut) }
+.manque { color: var(--red); font-weight: 600 }
+.plat-c { display: grid; gap: 14px; padding: 8px 14px 16px }
+@media (min-width: 900px) {
+  .plat-c { padding: 8px 18px 18px }
+  .plat-c .ed-grille { grid-template-columns: minmax(0, 2fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) }
+}
 .x { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--mut); flex: none }
 .x:hover { background: var(--surf); color: var(--red) }
 .apercu { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: baseline }
@@ -940,7 +960,14 @@ input[aria-invalid=true] { border-color: var(--red) }
 .msgs .a { color: var(--mut) }
 .barre { position: sticky; bottom: var(--onglets); background: var(--bg); border-top: 1px solid var(--line); padding-block: 12px; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; z-index: 5 }
 .barre .btn { min-height: 48px }
+.barre .btn[aria-disabled=true] { opacity: .4 }
 .barre .note { margin-left: auto }
+@media (max-width: 899px) {
+  .barre { gap: 8px; padding-block: 10px }
+  .barre .btn { flex: 1; padding-inline: 12px }
+  .barre .note { order: -1; flex: 1 0 100%; margin: 0; font-size: 13px; text-align: center }
+  .barre .note:empty { margin-bottom: -8px }
+}
 details.json { background: var(--surf); border-radius: 18px; padding: 14px 18px }
 details.json summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center }
 details.json textarea { margin-top: 10px; font: 13px/1.45 ui-monospace, Menlo, monospace; min-height: 180px }
@@ -948,7 +975,7 @@ details.json textarea { margin-top: 10px; font: 13px/1.45 ui-monospace, Menlo, m
 .badge.signale { background: var(--yel); color: var(--fixe) }
 .signale-bloc { display: grid; gap: 4px; padding: 14px 16px; margin-top: 10px; border-radius: 16px; background: var(--surf) }
 .signale-bloc .acts { margin-top: 6px }
-.signale-bloc .btn.sec { background: var(--haut) }
+.signale-bloc .btn.sec, #copie .btn.sec { background: var(--haut) }
 .photo-ed { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px }
 .photo-ed img, .photo-vide { width: 120px; height: 80px; flex: none; border-radius: 12px; object-fit: cover; background: var(--surf) }
 .photo-vide { display: grid; place-items: center; color: var(--mut); font-size: 13px; border: 1.5px dashed var(--line) }
@@ -973,6 +1000,7 @@ details.json textarea { margin-top: 10px; font: 13px/1.45 ui-monospace, Menlo, m
 body.plein #minuteur { display: none }
 body.plein-tel:not(.barre-tel) #minuteur { bottom: 112px }
 #toast { position: fixed; left: 50%; bottom: calc(var(--onglets) + 16px); transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 16px; font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; max-width: calc(100vw - 32px); width: max-content; text-align: center }
+body:has(.barre) #toast { bottom: calc(var(--onglets) + 104px) }
 body.plein #toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) }
 #toast.on { opacity: 1; transform: translate(-50%, 0) }
 #dialogue { border: 0; border-radius: 26px; padding: 24px; max-width: 440px; width: calc(100vw - 32px); background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .25) }
