@@ -7,7 +7,7 @@ l'adresse Supabase (supabaseUrl) dans js/config.js :
     python3 outils/pages.py
 
 GitHub Pages sert chaque page depuis son propre dossier (promos/index.html…), sans redirection.
-Les adresses qui changent chaque semaine (/recette/…, /admin/semaine/…) passent par 404.html,
+Les adresses qui changent chaque semaine (/recette/…, /cuisine/…, /semaines/…, /admin/semaine/…) passent par 404.html,
 qui charge le même site : la bonne page s'affiche quand même.
 """
 import html
@@ -55,13 +55,22 @@ ACCUEIL = ('PopoteMenu · Le menu de la semaine selon les promos',
 # dossier : (titre, description, à indexer par les moteurs de recherche)
 PAGES = {
     '': (*ACCUEIL, True),
-    'promos': ('Les promos de la semaine · PopoteMenu',
-               'Les promos de la semaine relevées en magasin, et les dîners où elles servent.', True),
+    'organiser': ('Organiser ma semaine · PopoteMenu', 'Change les dîners de soir, règle les assiettes, saute un soir.', False),
     'liste': ('Ma liste de courses · PopoteMenu',
               'La liste de courses des dîners de la semaine, rangée par rayon, avec le prix de chaque article.', True),
+    'magasin': ('Mode magasin · PopoteMenu', 'Ta liste de courses, rayon par rayon.', False),
+    'recap': ('Courses terminées · PopoteMenu', 'Ce que tu as payé et économisé cette semaine.', False),
+    'restes': ('Ce qu’il te restera · PopoteMenu', 'Les paquets pas finis de la semaine, et des idées pour les finir.', False),
+    'rayons': ('Ordre des rayons · PopoteMenu', 'Range les rayons comme dans ton magasin.', False),
+    'promos': ('Les promos de la semaine · PopoteMenu',
+               'Les promos de la semaine relevées en magasin, avec leur prix au kilo, et les dîners où elles servent.', True),
+    'profil': ('Mon profil · PopoteMenu', 'Tes économies, tes semaines, tes favoris et tes réglages.', False),
+    'reglages': ('Réglages · PopoteMenu', 'Ton menu sur mesure : personnes, dîners, midis, budget, régimes.', False),
+    'economies': ('Mes économies · PopoteMenu', 'Ce que tu as économisé grâce aux promos, semaine après semaine.', False),
+    'annee': ('Ton année · PopoteMenu', 'Ce que tu as économisé cette année.', False),
+    'semaines': ('Mes semaines · PopoteMenu', 'Les menus des semaines passées et ce qu’ils ont coûté.', False),
     'favoris': ('Mes favoris · PopoteMenu', 'Les recettes que tu as gardées.', False),
     'compte': ('Mon compte · PopoteMenu', 'Ton compte PopoteMenu.', False),
-    'economies': ('Mes économies · PopoteMenu', 'Ce que tu as économisé grâce aux promos, semaine après semaine.', False),
     'connexion': ('Connexion · PopoteMenu', 'Connecte-toi à PopoteMenu.', False),
     'inscription': ('Créer un compte · PopoteMenu', 'Crée ton compte PopoteMenu, gratuit.', False),
     'mot-de-passe-oublie': ('Mot de passe oublié · PopoteMenu', 'Reçois un lien pour choisir un nouveau mot de passe.', False),

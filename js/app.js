@@ -1,28 +1,47 @@
 // Démarrage du site : connexion, chargement de la semaine et navigation entre les pages.
 import { supa } from './supa.js';
-import { etat, chargerSemaine, chargerListe, definirUtilisateur } from './store.js';
-import { $, $$, esc, toast, ICO, BASE } from './ui.js';
+import { etat, chargerSemaine, chargerListe, definirUtilisateur, surChangement } from './store.js';
+import { $, $$, esc, toast, vide, BASE } from './ui.js';
+import { icone } from './icones.js';
+import { ceJour } from './dates.js';
 import { brancher, naviguer, peutQuitter, libererQuitter } from './nav.js';
+import { brancherBandeau, retirer as retirerBandeau } from './bandeau.js';
+import { feuilleOuverte, fermerFeuille } from './feuille.js';
+import { appliquerDiners, articlesRestants, listeChangee } from './magasin.js';
 
-// Chaque adresse : [motif, module de la vue, fonction à appeler, rubrique du menu, réservé]
+// Chaque adresse : [motif, fichier de la vue, fonction, rubrique du menu, { acces, plein }]
+// plein : la page se passe de l'en-tête, des onglets et du pied (« tout »), ou seulement sur téléphone
+// (« tel »), avec parfois ses propres boutons en bas (« barre »).
 const ROUTES = [
-  [/^\/$/, () => import('./vues/menu.js'), 'menu', 'menu'],
-  [/^\/promos$/, () => import('./vues/promos.js'), 'promos', 'promos'],
-  [/^\/recette\/([a-z0-9-]+)$/, () => import('./vues/recette.js'), 'recette', 'menu'],
-  [/^\/liste$/, () => import('./vues/liste.js'), 'liste', 'liste'],
-  [/^\/favoris$/, () => import('./vues/favoris.js'), 'favoris', 'favoris'],
-  [/^\/compte$/, () => import('./vues/compte.js'), 'compte', 'compte', 'connecte'],
-  [/^\/economies$/, () => import('./vues/economies.js'), 'economies', 'compte', 'connecte'],
-  [/^\/connexion$/, () => import('./vues/auth.js'), 'connexion', 'compte'],
-  [/^\/inscription$/, () => import('./vues/auth.js'), 'inscription', 'compte'],
-  [/^\/mot-de-passe-oublie$/, () => import('./vues/auth.js'), 'oubli', 'compte'],
-  [/^\/nouveau-mot-de-passe$/, () => import('./vues/auth.js'), 'nouveauMdp', 'compte'],
-  [/^\/prix$/, () => import('./vues/pages.js'), 'prix', ''],
-  [/^\/mentions-legales$/, () => import('./vues/pages.js'), 'mentions', ''],
-  [/^\/confidentialite$/, () => import('./vues/pages.js'), 'confidentialite', ''],
-  [/^\/conditions$/, () => import('./vues/pages.js'), 'conditions', ''],
-  [/^\/admin$/, () => import('./vues/admin.js'), 'semaines', 'admin', 'admin'],
-  [/^\/admin\/semaine\/([0-9a-f-]{36})$/, () => import('./vues/admin.js'), 'editeur', 'admin', 'admin'],
+  [/^\/$/, 'menu', 'menu', 'menu'],
+  [/^\/recette\/([a-z0-9-]+)$/, 'recette', 'recette', 'menu', { plein: 'barre' }],
+  [/^\/cuisine\/([a-z0-9-]+)$/, 'cuisine', 'cuisine', 'menu', { plein: 'tout' }],
+  [/^\/organiser$/, 'organiser', 'organiser', 'menu', { plein: 'tel' }],
+  [/^\/liste$/, 'liste', 'liste', 'liste'],
+  [/^\/magasin$/, 'magasin', 'magasin', 'liste', { plein: 'tout' }],
+  [/^\/recap$/, 'recap', 'recap', 'liste', { plein: 'tout' }],
+  [/^\/restes$/, 'restes', 'restes', 'liste'],
+  [/^\/rayons$/, 'rayons', 'rayons', 'liste'],
+  [/^\/promos$/, 'promos', 'promos', 'promos'],
+  [/^\/profil$/, 'profil', 'profil', 'profil'],
+  [/^\/reglages$/, 'reglages', 'reglages', 'profil'],
+  [/^\/economies$/, 'economies', 'economies', 'profil'],
+  [/^\/annee$/, 'annee', 'annee', 'profil', { plein: 'tout' }],
+  [/^\/semaines$/, 'semaines', 'semaines', 'profil'],
+  [/^\/semaines\/([0-9a-f-]{36})$/, 'semaines', 'semaine', 'profil'],
+  [/^\/semaines\/([0-9a-f-]{36})\/([a-z0-9-]+)$/, 'recette', 'recettePassee', 'profil', { plein: 'barre' }],
+  [/^\/favoris$/, 'favoris', 'favoris', 'profil'],
+  [/^\/compte$/, 'compte', 'compte', 'compte', { acces: 'connecte' }],
+  [/^\/connexion$/, 'auth', 'connexion', 'compte'],
+  [/^\/inscription$/, 'auth', 'inscription', 'compte'],
+  [/^\/mot-de-passe-oublie$/, 'auth', 'oubli', 'compte'],
+  [/^\/nouveau-mot-de-passe$/, 'auth', 'nouveauMdp', 'compte'],
+  [/^\/prix$/, 'pages', 'prix', ''],
+  [/^\/mentions-legales$/, 'pages', 'mentions', ''],
+  [/^\/confidentialite$/, 'pages', 'confidentialite', ''],
+  [/^\/conditions$/, 'pages', 'conditions', ''],
+  [/^\/admin$/, 'admin', 'semaines', 'admin', { acces: 'admin' }],
+  [/^\/admin\/semaine\/([0-9a-f-]{36})$/, 'admin', 'editeur', 'admin', { acces: 'admin' }],
 ];
 
 const vue = $('#vue');
@@ -31,13 +50,17 @@ let nettoyer = null;
 
 // Couleurs de fond, délais d'animation et largeurs calculés : posés par le script, car la politique
 // de sécurité du site interdit les styles écrits dans le HTML.
-new MutationObserver(() => {
-  for (const n of vue.querySelectorAll('[data-teinte],[data-delai],[data-largeur]')) {
-    if (n.dataset.teinte) n.style.background = n.dataset.teinte;
-    if (n.dataset.delai) n.style.animationDelay = `${n.dataset.delai}ms`;
-    if (n.dataset.largeur) n.style.width = `${n.dataset.largeur}%`;
+function habiller(racine) {
+  for (const n of racine.querySelectorAll('[data-teinte],[data-delai],[data-largeur],[data-hauteur]')) {
+    const { teinte, delai, largeur, hauteur } = n.dataset;
+    if (teinte) n.style.background = teinte;
+    if (delai) n.style.animationDelay = `${delai}ms`;
+    if (largeur) n.style.width = `${largeur}%`;
+    if (hauteur) n.style.height = `${hauteur}px`;
   }
-}).observe(vue, { childList: true, subtree: true });
+}
+new MutationObserver(tous => { for (const n of new Set(tous.map(m => m.target))) habiller(n); })
+  .observe(document.body, { childList: true, subtree: true });
 
 /** Chemin de la page dans le site, sans l'adresse de base : « / », « /promos », « /recette/hachis-parmentier ».
  *  GitHub Pages ajoute une barre finale (« /promos/ ») : on l'ignore. */
@@ -49,45 +72,73 @@ function routeDe(pathname) {
 const chemin = () => routeDe(location.pathname) ?? '/introuvable';
 
 function trouver(chemin) {
-  for (const [motif, charger, fn, rubrique, acces] of ROUTES) {
+  for (const [motif, fichier, fn, rubrique, { acces, plein } = {}] of ROUTES) {
     const m = chemin.match(motif);
-    if (m) return { charger, fn, rubrique, acces, params: m.slice(1) };
+    if (m) return { fichier, fn, rubrique, acces, plein, params: m.slice(1) };
   }
-  return { charger: () => import('./vues/pages.js'), fn: 'introuvable', rubrique: '', params: [] };
+  return { fichier: 'pages', fn: 'introuvable', rubrique: '', params: [] };
 }
 
-/** Affiche la page de l'adresse actuelle. garder = même page redessinée (focus et défilement gardés). */
+/** Affiche la page de l'adresse actuelle. garder : même page redessinée, focus et défilement gardés. */
 async function afficher({ garder = false } = {}) {
   const t = ++tour;
   const r = trouver(chemin());
   if (r.acces && !etat.user) {
     return naviguer(`/connexion?retour=${encodeURIComponent(chemin())}`, { remplacer: true });
   }
-  const mod = await r.charger();
+  let mod = null;
+  try { mod = await import(`./vues/${r.fichier}.js`); } catch (e) { console.error(e); }
   if (t !== tour) return;
   const k = garder ? document.activeElement?.dataset?.k : null;
   const y = scrollY;
   nettoyer?.();
   nettoyer = null;
   if (!garder) libererQuitter();
-  vue.onclick = vue.onchange = vue.oninput = vue.onsubmit = vue.onfocusout = null;
+  vue.onclick = vue.onchange = vue.oninput = vue.onsubmit = vue.onfocusout = vue.onkeydown = null;
+  document.body.className = { tout: 'plein', tel: 'plein-tel', barre: 'plein-tel barre-tel' }[r.plein] || '';
   marquer(r.rubrique);
+  if (!mod) {
+    vue.innerHTML = vide('Cette page n’a pas pu se charger', 'Vérifie ta connexion à internet, puis réessaie.', '<button type="button" class="btn">Réessayer</button>');
+    vue.onclick = e => { if (e.target.closest('.btn')) location.reload(); };
+    return;
+  }
   const ctx = { params: r.params, query: new URLSearchParams(location.search), rerendre: () => afficher({ garder: true }) };
   const fin = await mod[r.fn](vue, ctx);
-  if (typeof fin === 'function') nettoyer = fin;
-  if (garder) {
+  if (typeof fin === 'function') { if (t === tour) nettoyer = fin; else fin(); }
+  if (garder && t === tour) {
     scrollTo(0, y);
     if (k) vue.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   }
 }
 
-async function aller(chemin, { remplacer = false } = {}) {
+// Le défilement de chaque page visitée, pour le retrouver en revenant en arrière.
+history.scrollRestoration = 'manual';
+const positions = new Map();
+let entree = history.state?.entree ?? 0;
+let derniere = entree;
+
+async function aller(vers, { remplacer = false } = {}) {
   if (!(await peutQuitter())) return;
-  history[remplacer ? 'replaceState' : 'pushState'](null, '', BASE + chemin.replace(/^\/+/, ''));
+  fermerFeuille();
+  const adresse = BASE + vers.replace(/^\/+/, '');
+  if (remplacer) history.replaceState({ entree }, '', adresse);
+  else {
+    positions.set(entree, scrollY);
+    entree = ++derniere;
+    history.pushState({ entree }, '', adresse);
+  }
   await afficher();
   scrollTo(0, 0);
   vue.querySelector('h1')?.focus({ preventScroll: true });
 }
+
+addEventListener('popstate', async e => {
+  fermerFeuille();
+  positions.set(entree, scrollY);
+  entree = e.state?.entree ?? 0;
+  await afficher();
+  scrollTo(0, positions.get(entree) || 0);
+});
 
 function marquer(rubrique) {
   for (const a of $$('[data-nav]')) {
@@ -100,12 +151,18 @@ function majEntete() {
   const l = $('#lien-compte');
   if (etat.user) {
     l.href = 'compte';
-    l.innerHTML = `${ICO.profil}<span>${esc(etat.profil?.prenom || 'Mon compte')}</span>`;
+    l.innerHTML = `${icone('profil', 18)}<span>${esc(etat.profil?.prenom || 'Mon compte')}</span>`;
   } else {
     l.href = 'connexion';
     l.textContent = 'Connexion';
   }
   for (const a of $$('[data-admin]')) a.hidden = !etat.admin;
+}
+
+/** La pastille de l'onglet Courses : ce qu'il reste à acheter. */
+function majPastille() {
+  const n = articlesRestants();
+  for (const p of $$('[data-reste]')) { p.textContent = n; p.hidden = !n; }
 }
 
 // Les liens internes changent de page sans recharger le site.
@@ -121,19 +178,50 @@ document.addEventListener('click', e => {
     return;
   }
   const url = new URL(a.href);
-  const route = url.origin === location.origin ? routeDe(url.pathname) : null;
+  if (url.origin !== location.origin) return;
+  const route = routeDe(url.pathname);
   if (!route || /^\/(img|assets|js)\//.test(route)) return;
   e.preventDefault();
   naviguer(route + url.search);
 });
 
-addEventListener('popstate', async () => {
-  await afficher();
-  scrollTo(0, 0);
-});
+// ---------------------------------------------------------------- Rester à jour
+const PERIME = 10 * 60 * 1000;
+let charge = { quand: 0, jour: '' };
 
+/** La semaine et la liste, puis le réglage « Dîners par semaine ». */
+async function charger() {
+  charge = { quand: Date.now(), jour: ceJour() };
+  try { await chargerSemaine(); } catch (e) { console.error(e); etat.erreurSemaine = !etat.semaine; }
+  await chargerListe().catch(console.error);
+  appliquerDiners();
+}
+
+let relecture = null;
+/** La page revient au premier plan : un nouveau menu a pu paraître, ou le jour changer. Tout se relit sans bruit,
+ *  et la page se redessine quand la personne ne fait rien d'autre. */
+async function relire() {
+  if (document.visibilityState !== 'visible' || relecture || !charge.quand) return;
+  if (Date.now() - charge.quand < PERIME && charge.jour === ceJour()) return;
+  const photo = () => JSON.stringify([etat.semaine, etat.liste, etat.extras, charge.jour]);
+  const avant = photo();
+  relecture = charger();
+  await relecture;
+  relecture = null;
+  const occupe = feuilleOuverte() || $('#dialogue').open || document.body.className === 'plein' || chemin().startsWith('/admin')
+    || document.activeElement?.matches?.('input:not([type=checkbox]), textarea, select');
+  if (photo() !== avant && !occupe) { retirerBandeau(); afficher({ garder: true }); }
+}
+document.addEventListener('visibilitychange', relire);
+addEventListener('pageshow', e => { if (e.persisted) relire(); });
+// La liste ou les réglages ont changé dans un autre onglet : on relira en revenant ici.
+addEventListener('storage', e => { if (e.key?.startsWith('popote:')) charge.quand = 1; });
+
+// ---------------------------------------------------------------- Démarrage
 async function demarrer() {
-  brancher(aller);
+  brancher(aller, () => afficher({ garder: true }));
+  brancherBandeau();
+  surChangement(() => { listeChangee(); majPastille(); });
   // Retour d'un lien reçu par e-mail : confirmation d'inscription, nouveau mot de passe, ou lien expiré.
   const h = new URLSearchParams(location.hash.slice(1));
   const lien = { type: h.get('type'), erreur: h.get('error_description') };
@@ -148,16 +236,22 @@ async function demarrer() {
         majEntete();
         if (premier) { premier = false; resoudre(); return; }
         if (evenement === 'PASSWORD_RECOVERY') return naviguer('/nouveau-mot-de-passe', { remplacer: true });
-        if (change) afficher({ garder: true });
+        if (change) { appliquerDiners(); afficher({ garder: true }); }
       }, 0);
     });
   });
 
-  try { await chargerSemaine(); } catch (e) { console.error(e); etat.erreurSemaine = true; }
-  await pret;
-  if (!etat.liste && etat.semaine) await chargerListe().catch(console.error);
+  // La semaine et la connexion se chargent ensemble ; la liste attend les deux.
+  charge = { quand: Date.now(), jour: ceJour() };
+  await Promise.all([
+    chargerSemaine().catch(e => { console.error(e); etat.erreurSemaine = true; }),
+    pret,
+  ]);
+  if (etat.semaine) await chargerListe().catch(console.error);
+  appliquerDiners();
+  majPastille();
 
-  if (lien.type || lien.erreur) history.replaceState(null, '', location.pathname + location.search);
+  if (lien.type || lien.erreur) history.replaceState({ entree }, '', location.pathname + location.search);
   if (lien.erreur) {
     toast('Ce lien a expiré ou a déjà servi. Demande-en un nouveau.');
     return aller('/connexion', { remplacer: true });
