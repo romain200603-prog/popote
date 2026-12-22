@@ -356,7 +356,7 @@ async function demarrer() {
 
   if (lien.type || lien.erreur) history.replaceState({ entree }, '', location.pathname + location.search);
   if (lien.erreur) {
-    toast('Ce lien a expiré ou a déjà servi. Demande-en un nouveau.');
+    toast('Ce lien a déjà servi ou a expiré. Tu peux te connecter, ou en demander un nouveau.', 8000);
     return aller('/connexion', { remplacer: true });
   }
   if (lien.type === 'recovery') return aller('/nouveau-mot-de-passe', { remplacer: true });

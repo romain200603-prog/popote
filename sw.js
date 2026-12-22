@@ -2,7 +2,7 @@
 // À la première visite, le navigateur garde une copie du site. Ensuite le réseau passe toujours en premier :
 // la copie ne sert que s'il manque ou s'il traîne, au fond du magasin par exemple.
 const BASE = '/popote/';
-const CACHE = 'popote-6b5c639f0516'; // change avec les fichiers : chaque version du site a sa copie, complète
+const CACHE = 'popote-55c7f98c916f'; // change avec les fichiers : chaque version du site a sa copie, complète
 const FICHIERS = [
   "",
   "manifest.webmanifest",
