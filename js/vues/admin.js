@@ -2,7 +2,7 @@
 import { supa } from '../supa.js';
 import { etat, chargerSemaine, chargerListe } from '../store.js';
 import { valider, totaux, prixParPersonne, UNITES, RAYONS, platsTries } from '../calc.js';
-import { esc, euros, toast, confirmer, traduire, nombre, slug, ajouterJours, dateLocale, versISO, fmtDate, periode, cap, vide, image } from '../ui.js';
+import { esc, euros, toast, confirmer, traduire, nombre, slug, ajouterJours, dateLocale, versISO, fmtDate, periode, cap, vide, image, NB } from '../ui.js';
 import { naviguer, surQuitter } from '../nav.js';
 import { reserve } from './pages.js';
 import { CONFIG } from '../config.js';
@@ -45,11 +45,17 @@ export async function semaines(el) {
     <p class="sub">Une semaine en brouillon n’est visible que par toi. Une fois publiée, tout le monde la voit : le site montre la semaine en cours, ou la prochaine.</p></div>
     <div class="acts"><button type="button" class="btn" data-act="nouvelle">Nouvelle semaine</button></div>
     <div id="a-liste" class="note mt16">Chargement…</div></div>`;
-  const { data, error } = await supa.from('semaines').select('id, debut, fin, statut, updated_at').order('debut', { ascending: false });
+  const [{ data, error }, signales] = await Promise.all([
+    supa.from('semaines').select('id, debut, fin, statut, updated_at').order('debut', { ascending: false }),
+    supa.from('signalements').select('semaine_id').eq('statut', 'nouveau').limit(5000),
+  ]);
   if (error) { el.querySelector('#a-liste').textContent = traduire(error); return; }
+  // Prix signalés depuis l'app iPhone, en attente, par semaine. Sans réponse : pas de pastille.
+  const nbSignales = {};
+  for (const r of signales.data || []) nbSignales[r.semaine_id] = (nbSignales[r.semaine_id] || 0) + 1;
   el.querySelector('#a-liste').outerHTML = data.length
     ? `<ul class="sems">${data.map(s => `<li><div><b>Semaine ${esc(periode(s.debut, s.fin))}</b>
-        <span class="statut ${s.statut}">${s.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span>${s.id === etat.semaine?.id ? ' <span class="badge">Affichée sur le site</span>' : ''}
+        <span class="statut ${s.statut}">${s.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span>${s.id === etat.semaine?.id ? ' <span class="badge">Affichée sur le site</span>' : ''}${nbSignales[s.id] ? ` <span class="badge signale">${nbSignales[s.id]}${NB}prix signalé${nbSignales[s.id] > 1 ? 's' : ''}</span>` : ''}
         <span class="note">Modifiée le ${esc(fmtDate(s.updated_at.slice(0, 10), { day: 'numeric', month: 'long' }))}</span></div>
         <a class="btn sec" href="admin/semaine/${esc(s.id)}">Modifier</a></li>`).join('')}</ul>`
     : '<p class="note mt16">Aucune semaine pour l’instant.</p>';
@@ -161,6 +167,12 @@ export async function editeur(el, ctx) {
   if (error || !data) { el.innerHTML = vide('Semaine introuvable', error ? traduire(error) : 'Elle a peut-être été supprimée.', '<a class="btn" href="admin">Toutes les semaines</a>'); return; }
   const S = { ...data, contenu: normaliser(structuredClone(data.contenu)) };
   let modifie = false;
+  // Prix signalés depuis l'app iPhone (proposition 38), du plus récent au plus ancien. Une erreur n'empêche pas d'éditer.
+  const lus = await supa.from('signalements').select('id, article_id, article_nom, format, prix_releve, prix_vu, magasin, created_at')
+    .eq('semaine_id', id).eq('statut', 'nouveau').order('created_at', { ascending: false }).limit(500);
+  let signales = lus.error ? [] : lus.data;
+  /** Articles dont le prix a été mis depuis un signalement : leurs signalements passent « corrigés » à l'enregistrement. */
+  const aCorriger = new Map();
   document.title = `Semaine du ${fmtDate(S.debut, { day: 'numeric', month: 'long' })} · Admin PopoteMenu`;
 
   /** Premier jour de la semaine sans plat de ce groupe (pour un nouveau midi), sinon le premier jour. */
@@ -231,6 +243,36 @@ export async function editeur(el, ctx) {
   </div>`;
   };
 
+  /** Un bloc par article signalé : les prix vus, du plus souvent signalé au moins souvent (puis du plus récent). */
+  const blocSignale = ([aid, rs]) => {
+    const a = S.contenu.articles.find(x => x.id === aid);
+    const nom = a ? `${a.nom}${a.format ? ` · ${a.format}` : ''}` : `${rs[0].article_nom}${rs[0].format ? ` · ${rs[0].format}` : ''}`;
+    const parPrix = new Map();
+    for (const r of rs) { const p = Number(r.prix_vu); parPrix.set(p, (parPrix.get(p) || 0) + 1); }
+    const prix = [...parPrix.entries()].sort((x, y) => y[1] - x[1]);
+    const magasins = [...new Set(rs.map(r => r.magasin?.trim()).filter(Boolean))];
+    const mis = aCorriger.get(aid);
+    return `<div class="signale-bloc">
+      <p><b>${esc(nom)}</b> <span class="note">· dans la semaine : ${a ? euros(a.prix) : 'article retiré de la semaine'}</span></p>
+      <p class="note">Vu ${prix.map(([p, n]) => `à ${euros(p)}${n > 1 ? ` (${n}${NB}fois)` : ''}`).join(', ')}${magasins.length ? ` · ${esc(magasins.slice(0, 6).join(', '))}${magasins.length > 6 ? '…' : ''}` : ''} · dernier signalement le ${esc(fmtDate(rs[0].created_at.slice(0, 10), { day: 'numeric', month: 'long' }))}</p>
+      ${mis != null ? `<p class="ok">Prix mis à ${euros(mis)} : enregistre la semaine pour le garder.</p>` : ''}
+      <div class="acts">
+        ${a ? prix.slice(0, 3).map(([p]) => `<button type="button" class="btn sec" data-act="sig-mettre" data-a="${esc(aid)}" data-p="${p}"${mis === p ? ' disabled' : ''}>Mettre ${euros(p)}</button>`).join('') : ''}
+        <button type="button" class="btn sec" data-act="sig-ignorer" data-a="${esc(aid)}">Ignorer</button>
+      </div>
+    </div>`;
+  };
+
+  const sectionSignales = () => {
+    if (!signales.length) return '';
+    const groupes = new Map();
+    for (const r of signales) groupes.set(r.article_id, [...(groupes.get(r.article_id) || []), r]);
+    return `<section><h2>Prix signalés · ${signales.length}</h2>
+      <p class="note">Envoyés depuis l’app iPhone par des personnes qui ont vu un autre prix en magasin. Vérifie avant de corriger : un magasin peut avoir un prix différent des autres. « Mettre » change le prix de l’article ci-dessous ; les signalements sont classés une fois la semaine enregistrée.</p>
+      ${[...groupes.entries()].map(blocSignale).join('')}
+    </section>`;
+  };
+
   const sectionPlats = s => {
     const G = GROUPES[s];
     const L = S.contenu[s];
@@ -257,6 +299,7 @@ export async function editeur(el, ctx) {
           </div>
           <label class="coche"><input type="checkbox" data-f="exemple" data-k="exemple"${c.exemple ? ' checked' : ''}><span>Prix d’exemple : le site affiche « Démonstration : prix fictifs »</span></label>
         </section>
+        ${sectionSignales()}
         <section><h2>Promos et articles · ${c.articles.length}</h2>
           <p class="note">Tous les articles des recettes, en promo ou non. Laisse « Prix normal » vide pour un article qui n’est pas en promo. Un article qu’aucun dîner n’utilise apparaît seulement dans les promos.</p>
           <div class="art-t"><span>Article</span><span>Format</span><span>Rayon</span><span>Prix</span><span>Prix normal</span><span></span></div>
@@ -420,6 +463,28 @@ export async function editeur(el, ctx) {
         marquer(); redessiner();
         toast('Photo retirée : l’app remontrera l’illustration une fois la semaine enregistrée.');
         return;
+      case 'sig-mettre': {
+        const a = c.articles.find(x => x.id === b.dataset.a);
+        const p = Number(b.dataset.p);
+        if (!a || !(p > 0)) return;
+        a.prix = p;
+        aCorriger.set(a.id, p);
+        marquer(); redessiner();
+        toast(`Prix de « ${a.nom} » mis à ${euros(p)}. Enregistre la semaine pour le garder.`);
+        return;
+      }
+      case 'sig-ignorer': {
+        const ids = signales.filter(r => r.article_id === b.dataset.a).map(r => r.id);
+        if (!ids.length) return;
+        b.disabled = true;
+        const { error: err } = await supa.from('signalements').update({ statut: 'ignore', traite_le: new Date().toISOString() }).in('id', ids);
+        if (err) { b.disabled = false; return toast(traduire(err)); }
+        signales = signales.filter(r => r.article_id !== b.dataset.a);
+        aCorriger.delete(b.dataset.a);
+        redessiner();
+        toast(ids.length > 1 ? 'Signalements ignorés.' : 'Signalement ignoré.');
+        return;
+      }
       case 'ajout-ing':
         c[s][i].ingredients.push({ article: '', q: 0, u: 'g', part: 0 });
         marquer(); return redessiner();
@@ -515,6 +580,13 @@ export async function editeur(el, ctx) {
     if (err) throw err;
     modifie = false;
     etatSauve(`Enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`);
+    if (!aCorriger.size) return;
+    const ids = signales.filter(r => aCorriger.has(r.article_id)).map(r => r.id);
+    const { error: e2 } = await supa.from('signalements').update({ statut: 'corrige', traite_le: new Date().toISOString() }).in('id', ids);
+    if (e2) { toast('Semaine enregistrée, mais les prix signalés n’ont pas pu être classés. Réessaie plus tard.'); return; }
+    signales = signales.filter(r => !aCorriger.has(r.article_id));
+    aCorriger.clear();
+    redessiner();
   }
 
   async function rafraichirSite() {
