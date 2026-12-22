@@ -3,6 +3,7 @@ import { supa } from '../supa.js';
 import { etat, chargerSemaine, chargerListe } from '../store.js';
 import { valider, totaux, prixParPersonne, UNITES, RAYONS, platsTries } from '../calc.js';
 import { esc, euros, toast, confirmer, traduire, nombre, slug, ajouterJours, dateLocale, versISO, fmtDate, periode, cap, vide, image, NB } from '../ui.js';
+import { ceJour } from '../dates.js';
 import { adressePhoto, imagePlat } from '../photos.js';
 import { icone } from '../icones.js';
 import { naviguer, surQuitter } from '../nav.js';
@@ -34,7 +35,16 @@ const SORTES = Object.keys(GROUPES);
 /** Tous les plats de la semaine, dîners, midis et rechanges. */
 const tousLesPlats = c => SORTES.flatMap(g => c[g] || []);
 
-const prochainJeudi = () => { const d = new Date(); d.setDate(d.getDate() + ((4 - d.getDay() + 7) % 7)); return versISO(d); };
+/** Le jeudi de la semaine à remplir : la semaine en cours, même saisie en retard ; le mercredi, son dernier jour, la suivante. */
+const jeudiARemplir = () => {
+  const auj = ceJour();
+  const j = dateLocale(auj).getDay();
+  return ajouterJours(auj, j === 3 ? 1 : -((j + 3) % 7));
+};
+const leJour = s => `le ${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })}`;
+/** Publiée, mais pas encore montrée : la semaine en cours passe d'abord. */
+const aVenir = s => s.statut === 'publiee' && s.id !== etat.semaine?.id && s.debut > ceJour();
+const ecartJours = (de, a) => Math.round((dateLocale(a) - dateLocale(de)) / 864e5);
 const virgule = n => (n == null || n === '' ? '' : String(n).replace('.', ','));
 const messageBase = err => (err?.code === '23505' ? 'Une autre semaine commence déjà ce jour-là.'
   : err?.code === '23514' ? 'Ces dates ne sont pas valables : la semaine dure de 1 à 14 jours.'
@@ -59,7 +69,7 @@ export async function semaines(el) {
   for (const r of signales.data || []) nbSignales[r.semaine_id] = (nbSignales[r.semaine_id] || 0) + 1;
   el.querySelector('#a-liste').outerHTML = data.length
     ? `<ul class="a-sems">${data.map(s => `<li><div><b>Semaine ${esc(periode(s.debut, s.fin))}</b>
-        <span class="statut ${s.statut}">${s.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span>${s.id === etat.semaine?.id ? ' <span class="badge">Affichée sur le site</span>' : ''}${nbSignales[s.id] ? ` <span class="badge signale">${nbSignales[s.id]}${NB}prix signalé${nbSignales[s.id] > 1 ? 's' : ''}</span>` : ''}
+        <span class="statut ${s.statut}">${s.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span>${s.id === etat.semaine?.id ? ' <span class="badge">Affichée sur le site</span>' : ''}${aVenir(s) ? ` <span class="badge">Dès le ${esc(fmtDate(s.debut, { day: 'numeric', month: 'long' }))}</span>` : ''}${nbSignales[s.id] ? ` <span class="badge signale">${nbSignales[s.id]}${NB}prix signalé${nbSignales[s.id] > 1 ? 's' : ''}</span>` : ''}
         <span class="note">Modifiée le ${esc(fmtDate(s.updated_at.slice(0, 10), { day: 'numeric', month: 'long' }))}</span></div>
         <a class="btn sec" href="admin/semaine/${esc(s.id)}">Modifier</a></li>`).join('')}</ul>`
     : '<p class="note mt16">Aucune semaine pour l’instant.</p>';
@@ -75,13 +85,13 @@ export async function semaines(el) {
 /** Nouvelle semaine en brouillon, à partir de la plus récente (dîners décalés d'une semaine). */
 async function creer(liste) {
   const derniere = liste[0];
-  let debut = prochainJeudi();
+  let debut = jeudiARemplir();
   let contenu = { enseigne: 'Lidl', zone: 'France métropolitaine', exemple: false, personnes_base: 4, releve: { date: null, source: SOURCE }, articles: [], plats: [] };
   if (derniere) {
     if (derniere.debut >= debut) debut = ajouterJours(derniere.debut, 7);
     const { data, error } = await supa.from('semaines').select('debut, contenu').eq('id', derniere.id).single();
     if (error) throw error;
-    const ecart = Math.round((dateLocale(debut) - dateLocale(data.debut)) / 864e5);
+    const ecart = ecartJours(data.debut, debut);
     contenu = structuredClone(data.contenu);
     contenu.exemple = false;
     contenu.releve = { date: null, source: contenu.releve?.source || SOURCE };
@@ -204,6 +214,19 @@ export async function editeur(el, ctx) {
     else if (copie.base === data.updated_at) { reprendreCopie(); retrouvee = 'revenue'; }
     else retrouvee = 'depassee';
   }
+  /** Les dates sur lesquelles les plats sont rangés. Changer la semaine de sept jours en sept jours emmène les plats avec elle. */
+  let calage = { debut: S.debut, fin: S.fin };
+  const suivreDates = () => {
+    if (!S.debut || !S.fin) return;
+    const ecart = ecartJours(calage.debut, S.debut);
+    if (!ecart) { if (S.fin >= S.debut) calage.fin = S.fin; return; }
+    if (ecart % 7) return;
+    S.fin = ajouterJours(S.debut, ecartJours(calage.debut, calage.fin));
+    for (const p of [...S.contenu.plats, ...S.contenu.midis]) if (p.jour && (p.jour < S.debut || p.jour > S.fin)) p.jour = ajouterJours(p.jour, ecart);
+    calage = { debut: S.debut, fin: S.fin };
+    marquer();
+    toast('Le dernier jour et les plats ont suivi.');
+  };
   document.title = `Semaine du ${fmtDate(S.debut, { day: 'numeric', month: 'long' })} · Admin PopoteMenu`;
 
   /** Premier jour de la semaine sans plat de ce groupe (pour un nouveau midi), sinon le premier jour. */
@@ -335,6 +358,14 @@ export async function editeur(el, ctx) {
         </section>`;
   };
 
+  /** Ce que les gens voient de cette semaine. */
+  const visibilite = () => {
+    if (S.statut !== 'publiee') return 'Visible seulement par toi.';
+    if (S.id === etat.semaine?.id) return 'Affichée sur le site et dans l’app.';
+    if (aVenir(S)) return `S’affichera ${leJour(S.debut)}, après la semaine en cours.`;
+    return S.fin < ceJour() ? 'Cette semaine est passée.' : 'Visible par tout le monde.';
+  };
+
   const blocCopie = () => (!retrouvee ? '' : `<div class="alerte mt16" id="copie"><p>${icone('info', 18)}<span>${retrouvee === 'revenue'
     ? `Les modifications faites ${esc(moment(copie.quand))}, pas encore enregistrées, sont revenues.`
     : `Des modifications faites ${esc(moment(copie.quand))} sont restées sur cet appareil. La semaine a été enregistrée ailleurs depuis.`}</span></p>
@@ -346,7 +377,7 @@ export async function editeur(el, ctx) {
     el.innerHTML = `<div class="w page">
       <a class="back" href="admin">← Toutes les semaines</a>
       <div class="tete"><h1 tabindex="-1">Semaine ${esc(periode(S.debut, S.fin))}</h1>
-      <p class="sub"><span class="statut ${S.statut}">${S.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span> ${S.statut === 'publiee' ? 'Visible par tout le monde.' : 'Visible seulement par toi.'}</p></div>
+      <p class="sub"><span class="statut ${S.statut}">${S.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span> ${esc(visibilite())}</p></div>
       ${blocCopie()}
       <div class="ed">
         <section><h2>La semaine</h2>
@@ -509,6 +540,7 @@ export async function editeur(el, ctx) {
     if (!f) return;
     ecrire(f, e.target);
     marquer();
+    if (f === 'debut' || f === 'fin') suivreDates();
     if (nommer(f) || f === 'debut' || f === 'fin' || /^(plats|midis|rechanges)\.\d+\.nom$/.test(f)) redessiner(); else majApercu();
   };
 
@@ -596,13 +628,15 @@ export async function editeur(el, ctx) {
           el.querySelector('#apercu').scrollIntoView({ block: 'center' });
           return toast('Corrige d’abord les points en rouge.');
         }
-        if (!(await confirmer({ titre: 'Publier cette semaine ?', texte: 'Elle sera visible par tout le monde, sur le site et dans l’app.', ok: 'Publier' }))) return;
+        if (!(await confirmer({ titre: 'Publier cette semaine ?', texte: S.debut > ceJour() && etat.semaine?.fin >= ceJour()
+          ? `Elle s’affichera ${leJour(S.debut)}, sur le site et dans l’app, quand la semaine en cours sera finie.`
+          : 'Elle sera visible par tout le monde, sur le site et dans l’app.', ok: 'Publier' }))) return;
         try {
           await enregistrer();
           await ecrireBase({ statut: 'publiee', publiee_le: new Date().toISOString() });
           S.statut = 'publiee';
           await rafraichirSite();
-          toast('Semaine publiée.');
+          toast(aVenir(S) ? `Semaine publiée. Elle s’affichera ${leJour(S.debut)}.` : 'Semaine publiée.');
           redessiner();
         } catch (err) { toast(messageBase(err)); }
         return;
@@ -627,6 +661,7 @@ export async function editeur(el, ctx) {
       }
       case 'copie-reprendre':
         reprendreCopie();
+        calage = { debut: S.debut, fin: S.fin };
         retrouvee = '';
         marquer(); dessiner();
         return toast('Tes modifications sont revenues. Enregistre la semaine pour les garder.');
@@ -634,6 +669,7 @@ export async function editeur(el, ctx) {
         if (retrouvee === 'revenue') {
           if (!(await confirmer({ titre: 'Revenir à la version enregistrée ?', texte: 'Tout ce que tu as changé depuis le dernier enregistrement sera perdu.', ok: 'Revenir', danger: true }))) return;
           Object.assign(S, { debut: data.debut, fin: data.fin, contenu: normaliser(structuredClone(data.contenu)) });
+          calage = { debut: S.debut, fin: S.fin };
           aCorriger.clear();
           ouverts.clear();
           modifie = false;
@@ -656,6 +692,7 @@ export async function editeur(el, ctx) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(j.fin || '')) S.fin = j.fin;
         delete j.debut; delete j.fin;
         S.contenu = normaliser(j);
+        calage = { debut: S.debut, fin: S.fin };
         marquer(); dessiner();
         toast('JSON importé : vérifie le contrôle, puis enregistre.');
         return;
