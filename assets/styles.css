@@ -911,6 +911,7 @@ input[aria-invalid=true] { border-color: var(--red) }
 .a-sems li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 14px 16px; background: var(--surf); border-radius: 18px }
 .a-sems li .note { display: block }
 .a-sems .btn.sec { background: var(--haut) }
+.a-sems .statut, .a-sems .badge { margin-top: 3px }
 .statut { display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--surf2) }
 .statut.publiee { background: var(--grn); color: var(--bg) }
 .ed { display: grid; gap: 30px; margin-top: 22px }
