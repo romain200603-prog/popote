@@ -25,7 +25,7 @@ async function carte(montant, legende) {
     x.fillText(montant, 0, 19);
     x.restore();
     x.font = texte(17, 500);
-    couper(x, legende, COTE - 60).forEach((l, k) => x.fillText(l, milieu, 262 + k * 23));
+    couper(x, legende, COTE - 40).forEach((l, k) => x.fillText(l, milieu, 262 + k * 23));
   });
   return enFichier(c, 'Mon score PopoteMenu.png');
 }

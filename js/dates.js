@@ -33,9 +33,9 @@ export const jourAbrege = s => cap(fmtDate(s, { weekday: 'short' }).replace('.',
 /** « sam. 19 » */
 export const jourNumero = s => fmtDate(s, { weekday: 'short', day: 'numeric' });
 /** « 19 décembre » */
-export const jourMois = s => fmtDate(s, { day: 'numeric', month: 'long' });
+export const jourMois = s => fmtDate(s, { day: 'numeric', month: 'long' }).replace(' ', NB);
 /** « 19 déc. » */
-export const jourMoisAbrege = s => fmtDate(s, { day: 'numeric', month: 'short' });
+export const jourMoisAbrege = s => fmtDate(s, { day: 'numeric', month: 'short' }).replace(' ', NB);
 /** « du 17 au 23 déc. » */
 export const periodeCourte = (debut, fin) =>
   `du ${debut.slice(0, 7) === fin.slice(0, 7) ? fmtDate(debut, { day: 'numeric' }) : jourMoisAbrege(debut)} au ${jourMoisAbrege(fin)}`;

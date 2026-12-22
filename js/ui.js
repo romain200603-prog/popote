@@ -43,6 +43,9 @@ export const pluriel = (n, un, plusieurs = `${un}s`) => `${n}${NB}${n > 1 ? plus
 /** « 4 pers. » */
 export const pers = n => `${n}${NB}pers.`;
 /** « −10,28 € », avec un vrai signe moins */
+const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+/** « 540 € », sans centimes. */
+export const eurosRonds = x => `${entier.format(x)}${NB}€`;
 export const moins = x => `\u2212${euros(Math.abs(x))}`;
 /** « −27 % » */
 export const baisse = p => `\u2212${p}${NB}%`;

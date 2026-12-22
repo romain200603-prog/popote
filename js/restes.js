@@ -18,6 +18,14 @@ export function contenance(format) {
   return p > 1 ? { nombre: p, unite: 'pièce' } : null;
 }
 
+/** Le prix au kilo, au litre ou à la pièce, d'après le format : { montant, unite }. Rien si le format ne se lit pas. */
+export function prixUnite(a) {
+  const c = contenance(a.format);
+  if (!c || !(a.prix > 0)) return null;
+  if (c.unite === 'pièce') return { montant: a.prix / c.nombre, unite: 'la pièce' };
+  return c.unite === 'g' ? { montant: (a.prix / c.nombre) * 1000, unite: 'le kilo' } : { montant: (a.prix / c.nombre) * 100, unite: 'le litre' };
+}
+
 /** « 1 kg », « 5 cl », « 5 » */
 function quantiteReste(cont, reste) {
   if (!cont) return null;

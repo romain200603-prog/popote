@@ -65,6 +65,10 @@ export const ajuster = champ => {
   champ.style.width = `${Math.max(1.2, large)}ch`;
 };
 
+/** Une page qui n'a encore rien à montrer : une icône, un titre, un texte, et par où commencer. */
+export const rien = (symbole, titre, texte, suite = '') =>
+  `<div class="vide centre"><span class="tuile ronde grande">${icone(symbole, 28)}</span><h2>${esc(titre)}</h2><p class="sub">${esc(texte)}</p>${suite}</div>`;
+
 /** Tête d'une feuille : titre, texte, croix. */
 export const teteFeuille = (titre, sous = '', { avant = '' } = {}) => `<header class="f-tete">${avant}<div><h2 tabindex="-1" autofocus>${esc(titre)}</h2>${sous}</div>
   <button type="button" class="rond" data-fermer aria-label="Fermer">${icone('croix', 18, { trait: 2.4 })}</button></header>`;

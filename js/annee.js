@@ -4,7 +4,7 @@ import { semainesTerminees, semaineConnue, repasDe, retiresDe } from './historiq
 import { indexer, enPromo, pct, nomCourt } from './calc.js';
 import { ceJour, jourMois } from './dates.js';
 import { le } from './mots.js';
-import { euros, baisse, pluriel, arrondi, image } from './ui.js';
+import { euros, eurosRonds, baisse, pluriel, arrondi, image } from './ui.js';
 import { adressePhoto } from './photos.js';
 import { toile, boite, vignette, capitales, couper, charger, enFichier, titre, texte, JAUNE, ENCRE, SUR_BANDE } from './toile.js';
 
@@ -160,7 +160,7 @@ export async function imageAnnee(A) {
       x.font = texte(11, 700);
       capitales(x, 'À ce rythme', M + 16, y + 26, 0.8);
       x.font = titre(24);
-      x.fillText(`environ ${A.parAn} € sur un an`, M + 16, y + 54);
+      x.fillText(`environ ${eurosRonds(A.parAn)} sur un an`, M + 16, y + 54);
       y += 86;
     }
     x.fillStyle = '#fff';
