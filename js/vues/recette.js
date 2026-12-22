@@ -17,6 +17,7 @@ import { imagePlat } from '../photos.js';
 import { ouvrirRemplacer } from '../feuilles/remplacer.js';
 import { ouvrirRefaire } from '../feuilles/refaire.js';
 import { ouvrirNote, noteDonnee } from '../feuilles/note.js';
+import { effacerPlat } from '../minuteurs.js';
 import { naviguer } from '../nav.js';
 import { esc, euros, baisse, parPersonne, pers, gens, pluriel, jourLong, adresse, vide, NB } from '../ui.js';
 
@@ -132,6 +133,7 @@ function cetteSemaine(el, ctx, p) {
     if (act === 'retirer') { basculerRetire(p); return ctx.rerendre(); }
     if (act === 'cuisine') {
       basculerCuisine(p);
+      if (!cuisine) effacerPlat(p.id);
       ctx.rerendre();
       return cuisine || noteDe(p) ? undefined : ouvrirNote(p);
     }

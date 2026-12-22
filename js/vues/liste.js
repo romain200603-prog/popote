@@ -21,7 +21,7 @@ const somme = L => L.reduce((x, l) => x + l.prix, 0);
 /** Une ligne à cocher, avec son « ⋯ ». */
 function ligne({ id, nom, detail, montant, promo, corrige, fait, ajout = false }) {
   return `<div class="art${fait ? ' pris' : ''}"><label>
-      <input type="checkbox" data-coche="${esc(id)}"${ajout ? ' data-ajout' : ''} data-k="c-${esc(id)}"${fait ? ' checked' : ''}>
+      <input type="checkbox" class="coche-r" data-coche="${esc(id)}"${ajout ? ' data-ajout' : ''} data-k="c-${esc(id)}"${fait ? ' checked' : ''}>
       <span class="art-n"><span>${esc(nom)}</span>${detail ? `<small>${esc(detail)}</small>` : ''}</span>
       ${corrige ? `<span class="corrige">${icone('crayon', 14)}<span class="lu">Prix corrigé</span></span>` : ''}
       ${montant == null ? '<span class="sans-prix">sans prix</span>' : prix(montant, promo)}</label>

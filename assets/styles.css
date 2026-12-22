@@ -525,11 +525,11 @@ button.lien { min-height: 44px }
 .art { position: relative; display: flex; align-items: center; gap: 13px; min-height: 58px; padding-block: 7px }
 .art + .art::before, .art + .carte-manque + .art::before { content: ''; position: absolute; top: 0; left: 41px; right: 0; border-top: 1px solid var(--line) }
 .art > label { flex: 1; display: flex; align-items: center; gap: 13px; cursor: pointer; align-self: stretch }
-.art input[type=checkbox] { appearance: none; -webkit-appearance: none; position: relative; width: 28px; height: 28px; margin: 0; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--mut) 48%, var(--bg)); display: grid; place-items: center; cursor: pointer; transition: background .15s, border-color .15s }
-.art input[type=checkbox]::after { content: ''; width: 7px; height: 12px; border: solid var(--bg); border-width: 0 2.4px 2.4px 0; rotate: 42deg; translate: 0 -1.5px; opacity: 0; scale: .5; transition: opacity .12s, scale .18s }
-.art input[type=checkbox]:checked { background: var(--grn); border-color: var(--grn) }
-.art input[type=checkbox]:checked::after { opacity: 1; scale: 1 }
-.art input[type=checkbox]:focus-visible { border-radius: 50% }
+.coche-r { appearance: none; -webkit-appearance: none; position: relative; width: 28px; height: 28px; margin: 0; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--mut) 48%, var(--bg)); display: grid; place-items: center; cursor: pointer; transition: background .15s, border-color .15s }
+.coche-r::after { content: ''; width: 7px; height: 12px; border: solid var(--bg); border-width: 0 2.4px 2.4px 0; rotate: 42deg; translate: 0 -1.5px; opacity: 0; scale: .5; transition: opacity .12s, scale .18s }
+.coche-r:checked { background: var(--grn); border-color: var(--grn) }
+.coche-r:checked::after { opacity: 1; scale: 1 }
+.coche-r:focus-visible { border-radius: 50% }
 .art-n { flex: 1; display: grid; line-height: 1.3; text-align: left }
 .art-n small { font-size: 14px; color: var(--mut) }
 .art.pris .art-n > span { color: var(--mut); text-decoration: line-through }
@@ -577,8 +577,8 @@ button.lien { min-height: 44px }
 .magasin .art { min-height: 76px }
 .magasin .art-n { font-size: 18px }
 .magasin .art-n small { font-size: 15px }
-.magasin .art input[type=checkbox] { width: 34px; height: 34px }
-.magasin .art input[type=checkbox]::after { width: 8px; height: 14px }
+.magasin .coche-r { width: 34px; height: 34px }
+.magasin .coche-r::after { width: 8px; height: 14px }
 .magasin .art .marque { width: 34px; height: 34px }
 .magasin .art .tag { font-size: 16px; line-height: 23px }
 .magasin .art .prix { font-size: 16px }
@@ -630,41 +630,70 @@ button.lien { min-height: 44px }
 .deux-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 
 /* ------------------------------------------------------------------ Cuisine */
-.en-cuisine { min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg) }
-.cui-h { padding: calc(14px + env(safe-area-inset-top, 0px)) 0 10px }
-.cui-h .w, .cui-m .w, .cui-p .w { max-width: 760px }
-.cui-h .w { display: grid; gap: 12px }
-.cui-t { display: flex; align-items: center; gap: 12px }
-.cui-t > div { flex: 1; display: grid; gap: 1px; text-align: center }
-.cui-t b { font-weight: 600; line-height: 1.25 }
-.cui-t small { font-size: 13px; color: var(--mut) }
-.traits { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px }
-.traits i { height: 5px; border-radius: 3px; background: var(--surf2) }
-.traits .ok { background: var(--grn) }
-.traits .ici { background: var(--ink) }
-.cui-m { display: grid; align-content: center; padding-block: 16px; cursor: default }
-.cui-m .w { display: grid; gap: 18px; width: 100% }
-.cui-e { font: 700 clamp(26px, 5.4vw, 40px)/1.24 var(--d); letter-spacing: -.012em; text-wrap: pretty }
-.cui-i { display: flex; flex-wrap: wrap; gap: 8px }
-.cui-i li { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px; border-radius: 20px; background: var(--surf); font-size: 15px }
-.cui-i b { font-weight: 600; font-variant-numeric: tabular-nums }
-.cui-p { padding: 10px 0 calc(18px + env(safe-area-inset-bottom, 0px)) }
+.en-cuisine { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg) }
+.en-cuisine .w { max-width: 760px; width: 100% }
+.cui-h { padding-top: calc(12px + env(safe-area-inset-top, 0px)) }
+.cui-h .w { display: grid; gap: 16px }
+.cui-t { display: grid; grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; gap: 8px; min-height: 44px }
+.cui-t h1 { font: 600 16px/1.25 var(--t); letter-spacing: 0; text-align: center }
+.cui-t > .pilule { justify-self: end; min-height: 32px; padding: 0 11px; gap: 5px; font-size: 12px; color: var(--mut) }
+.traits { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px }
+.traits i { height: 5px; border-radius: 3px; background: var(--surf2); transition: background .25s }
+.traits .ok { background: var(--ink) }
+.cui-m { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding-block: 12px 20px }
+.cui-c { display: grid; gap: 20px }
+.cui-c .caps { font-size: 12px }
+.cui-e { display: grid; gap: 12px }
+.cui-e .caps { margin-bottom: 6px }
+.cui-g { font: 600 27px/1.22 var(--t); letter-spacing: -.012em; text-wrap: pretty }
+h2.cui-g { margin-top: 14px }
+.cui-s { font-size: 18px; line-height: 1.5; color: var(--mut); text-wrap: pretty }
+@keyframes tourne-d { from { opacity: 0; translate: 40px 0 } }
+@keyframes tourne-g { from { opacity: 0; translate: -40px 0 } }
+.avance-d { animation: tourne-d .3s cubic-bezier(.2, .8, .2, 1) }
+.avance-g { animation: tourne-g .3s cubic-bezier(.2, .8, .2, 1) }
+.cui-p { padding: 10px 0 calc(16px + env(safe-area-inset-bottom, 0px)) }
 .cui-p .w { display: grid; gap: 10px }
 .cui-b { display: flex; gap: 10px }
-.cui-b .btn { flex: 1; min-height: 60px; font-size: 17px }
-.cui-b .rond { width: 60px; height: 60px; border-radius: 18px }
-.minuteur { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 20px; background: var(--band); color: #fff }
-.minuteur > div { flex: 1; display: grid; gap: 0 }
-.minuteur b { font: 800 27px/1.15 var(--d); font-variant-numeric: tabular-nums }
-.minuteur small { font-size: 14px; color: var(--onm) }
-.minuteur .rond { background: rgba(255, 255, 255, .14); color: #fff }
-.minuteur .rond.jaune { background: var(--yel); color: var(--fixe) }
-.minuteur.fini { background: var(--yel); color: var(--fixe) }
-.minuteur.fini small { color: inherit }
-.minuteur.fini .rond { background: rgba(16, 35, 27, .1); color: var(--fixe) }
-.avant { display: grid; gap: 18px }
-.avant-h { display: flex; align-items: center; gap: 16px }
-.avant-l li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line) }
+.cui-b .btn { flex: 1; min-height: 58px; font-size: 17px }
+.cui-b .btn.sec { flex: 0 0 max(34%, 112px); padding-inline: 8px }
+.cui-c .carte { padding: 10px 14px 10px 10px }
+.minuteur { display: grid; gap: 14px; padding: 18px 20px 20px; border-radius: 24px; background: var(--band); color: #fff }
+.minuteur p { font-size: 14px; color: var(--onm) }
+.min-t { display: flex; align-items: center; gap: 12px }
+.min-t > div { flex: 1 }
+.minuteur b { display: block; font: 800 54px/1.08 var(--d); font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+.minuteur.fini b { font-size: 42px; line-height: 58px }
+.minuteur .rond { width: 62px; height: 62px; background: var(--yel); color: var(--fixe) }
+.minuteur .rond:hover { background: var(--yel); opacity: .9 }
+.minuteur .bar { background: rgba(255, 255, 255, .18) }
+.minuteur .bar i { background: var(--yel); transition: width .5s linear }
+.voix { display: grid; gap: 14px; padding: 16px; border-radius: 24px; background: var(--band); color: #fff }
+.voix small { color: var(--onm) }
+.voix .tuile { border-radius: 50%; background: rgba(255, 255, 255, .14) }
+.voix .btn { background: rgba(255, 255, 255, .16); color: #fff; border-radius: 999px }
+.voix > div { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.onde { display: flex; align-items: center; gap: 3px; height: 24px; padding-right: 8px }
+.onde i { width: 3.5px; border-radius: 2px; background: var(--yel); animation: onde .7s ease-in-out infinite alternate }
+@keyframes onde { from { scale: 1 .35 } }
+.toucher { display: flex; align-items: center; gap: 13px; padding: 14px; border-radius: 22px; border: 1.5px dashed color-mix(in srgb, var(--mut) 60%, transparent) }
+.toucher > span:last-child { display: grid; gap: 3px }
+.toucher b { font-weight: 600; line-height: 1.3 }
+.toucher small { font-size: 14px; line-height: 1.35; color: var(--mut) }
+.avant-l li { border-bottom: 1px solid var(--line) }
+.avant-l label { display: flex; align-items: center; gap: 14px; min-height: 52px; font-size: 17px; cursor: pointer }
+.avant-l span:first-of-type { flex: 1 }
+.avant-l span:last-child { color: var(--mut); font-size: 16px; font-variant-numeric: tabular-nums }
+.avant-l :checked ~ span:first-of-type { color: var(--mut); text-decoration: line-through }
+.cui-c .puces { margin-top: 8px; gap: 6px }
+/* Un minuteur en une ligne : celui d'une autre étape, ou celui qui continue pendant qu'on regarde une autre page */
+.mini { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 46px; padding: 0 16px; border-radius: 15px; background: var(--band); color: #fff; font-size: 15px; font-weight: 600 }
+.mini .ico { color: var(--yel) }
+.mini span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.mini b { font-weight: 700; font-variant-numeric: tabular-nums }
+@media (min-width: 900px) { .cui-m { padding-block: 40px 24px } .cui-g { font-size: 36px } .cui-s { font-size: 21px } .cui-p { padding-bottom: 32px } }
+
+/* Après la cuisine : la note */
 .avis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
 .avis button { display: grid; justify-items: center; gap: 8px; padding: 16px 6px 13px; border-radius: 20px; background: var(--surf); font-weight: 600; text-align: center }
 .avis button[aria-pressed=true] { background: var(--yel); color: var(--fixe); box-shadow: inset 0 0 0 2px var(--fixe) }
@@ -865,7 +894,15 @@ details.json textarea { margin-top: 10px; font: 13px/1.45 ui-monospace, Menlo, m
 .an-p { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--yel); transform-origin: left; animation: reste 6s linear forwards }
 .fige .an-p { animation-play-state: paused }
 @keyframes reste { to { transform: scaleX(0) } }
+/* Le minuteur de la cuisine, visible depuis les autres pages */
+#minuteur { position: fixed; z-index: 25; left: 50%; translate: -50% 0; bottom: calc(var(--onglets) + 12px); width: max-content; max-width: min(420px, calc(100vw - 32px)); border-radius: 999px; box-shadow: 0 12px 30px rgba(16, 35, 27, .26), inset 0 0 0 1px light-dark(transparent, #2a3b31); transition: bottom .2s }
+#minuteur.fini { background: var(--yel); color: var(--fixe) }
+#minuteur.fini .ico { color: inherit }
+#annulation:not([hidden]) ~ #minuteur { bottom: calc(var(--onglets) + 86px) }
+body.plein #minuteur { display: none }
+body.plein-tel:not(.barre-tel) #minuteur { bottom: 112px }
 #toast { position: fixed; left: 50%; bottom: calc(var(--onglets) + 16px); transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 16px; font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; max-width: calc(100vw - 32px); width: max-content; text-align: center }
+body.plein #toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) }
 #toast.on { opacity: 1; transform: translate(-50%, 0) }
 #dialogue { border: 0; border-radius: 26px; padding: 24px; max-width: 440px; width: calc(100vw - 32px); background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .25) }
 #dialogue::backdrop { background: rgba(10, 24, 18, .42) }

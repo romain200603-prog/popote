@@ -58,12 +58,12 @@ export function slug(s) {
 
 // Message bref en bas de l'écran
 let minuteurToast = null;
-export function toast(msg) {
+export function toast(msg, duree = 3400) {
   const t = $('#toast');
   t.textContent = msg;
   t.classList.add('on');
   clearTimeout(minuteurToast);
-  minuteurToast = setTimeout(() => t.classList.remove('on'), 3400);
+  minuteurToast = setTimeout(() => t.classList.remove('on'), duree);
 }
 
 /** Boîte de confirmation dans la page. Renvoie true si la personne confirme. */

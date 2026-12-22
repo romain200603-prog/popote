@@ -47,7 +47,7 @@ function ligne(l) {
       <button type="button" class="lien" data-trouve="${esc(l.id)}" data-k="t-${esc(l.id)}" aria-label="Annuler, ${esc(l.nom)}">Annuler</button></div>${carteManque(l.id)}`;
   }
   return `<div class="art${l.coche ? ' pris' : ''}"><label>
-      <input type="checkbox" data-coche="${esc(l.id)}"${l.ajout ? ' data-ajout' : ''} data-k="c-${esc(l.id)}"${l.coche ? ' checked' : ''}>
+      <input type="checkbox" class="coche-r" data-coche="${esc(l.id)}"${l.ajout ? ' data-ajout' : ''} data-k="c-${esc(l.id)}"${l.coche ? ' checked' : ''}>
       <span class="art-n"><span>${esc(l.nom)}</span>${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</span>
       ${l.prix == null ? '<span class="sans-prix">sans prix</span>' : prix(l.prix, l.promo)}</label>
     ${l.ajout ? '' : `<button type="button" class="rond nu" data-plus="${esc(l.id)}" data-k="p-${esc(l.id)}" aria-label="Que faire de ${esc(l.nom)}${NB}?">${icone('points', 21)}</button>`}</div>`;

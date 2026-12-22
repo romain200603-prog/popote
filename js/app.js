@@ -10,6 +10,7 @@ import { feuilleOuverte, fermerFeuille } from './feuille.js';
 import { appliquerDiners, articlesRestants, listeChangee } from './magasin.js';
 import { accorder } from './historique.js';
 import { renvoyer } from './signaler.js';
+import { brancherMinuteurs } from './minuteurs.js';
 
 // Chaque adresse : [motif, fichier de la vue, fonction, rubrique du menu, { acces, plein }]
 // plein : la page se passe de l'en-tête, des onglets et du pied (« tout »), ou seulement sur téléphone
@@ -231,6 +232,7 @@ addEventListener('storage', e => { if (e.key?.startsWith('popote:')) charge.quan
 async function demarrer() {
   brancher(aller, () => afficher({ garder: true }));
   brancherBandeau();
+  brancherMinuteurs();
   surChangement(() => { listeChangee(); majPastille(); });
   // Retour d'un lien reçu par e-mail : confirmation d'inscription, nouveau mot de passe, ou lien expiré.
   const h = new URLSearchParams(location.hash.slice(1));

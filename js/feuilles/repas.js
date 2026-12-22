@@ -3,6 +3,7 @@ import { estMidi, estRetire, estCuisine, remplacable, quelSoir, basculerCuisine,
 import { proposerActions } from '../feuille.js';
 import { imagePlat } from '../photos.js';
 import { naviguer, rafraichir } from '../nav.js';
+import { effacerPlat } from '../minuteurs.js';
 import { ouvrirRemplacer } from './remplacer.js';
 
 export function ouvrirRepas(p) {
@@ -14,7 +15,7 @@ export function ouvrirRepas(p) {
     titre: p.nom, detail: quelSoir(p), avant: imagePlat(p, { classe: 'v56' }),
     actions: [
       { texte: 'Ouvrir la recette', symbole: 'document', faire: () => naviguer(`/recette/${p.id}`) },
-      !retire && { texte: cuisine ? 'Pas encore cuisiné' : 'Marquer comme cuisiné', symbole: cuisine ? 'annuler' : 'coche', faire: faire(basculerCuisine) },
+      !retire && { texte: cuisine ? 'Pas encore cuisiné' : 'Marquer comme cuisiné', symbole: cuisine ? 'annuler' : 'coche', faire: faire(x => { basculerCuisine(x); if (!cuisine) effacerPlat(x.id); }) },
       !retire && remplacable(p) && { texte: 'Remplacer ce dîner', symbole: 'echange', faire: () => ouvrirRemplacer(p) },
       !cuisine && { texte: retire ? `Remettre ce ${midi ? 'midi' : 'dîner'}` : `Sauter ce ${midi ? 'midi' : 'soir'}`, symbole: retire ? 'annuler' : 'sauter', faire: faire(basculerRetire) },
     ],
