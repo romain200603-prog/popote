@@ -29,9 +29,12 @@ const prevenir = () => { for (const f of ecouteurs) f(); };
 export const COLS = 'id, enseigne, debut, fin, statut, contenu';
 const CLE_SEMAINE = 'popote:semaine';
 
+let suivante; // le menu qui attend que la personne ait fini avec celui qu'elle lit ; undefined : rien n'attend
+
 /** La semaine en cours ou la prochaine ; à défaut, la dernière publiée. Sans réseau, celle de la dernière visite :
- *  la fonction renvoie alors false. */
-export async function chargerSemaine() {
+ *  la fonction renvoie alors false.
+ *  Si attendre() dit que la personne est au milieu du menu affiché, un autre menu est mis de côté : prendreSuivante() y passe. */
+export async function chargerSemaine(attendre = () => false) {
   let lue = true;
   try {
     let r = await supa.from('semaines').select(COLS).eq('statut', 'publiee')
@@ -40,8 +43,13 @@ export async function chargerSemaine() {
       r = await supa.from('semaines').select(COLS).eq('statut', 'publiee').order('debut', { ascending: false }).limit(1);
     }
     if (r.error) throw r.error;
-    poser('semaine', r.data[0] || null);
-    ecrire(CLE_SEMAINE, etat.semaine);
+    const semaine = r.data[0] || null;
+    const attend = !!etat.semaine && semaine?.id !== etat.semaine.id && attendre();
+    suivante = attend ? semaine : undefined;
+    if (!attend) {
+      poser('semaine', semaine);
+      ecrire(CLE_SEMAINE, etat.semaine);
+    }
   } catch (e) {
     const gardee = lire(CLE_SEMAINE);
     if (!gardee?.contenu) throw e;
@@ -50,6 +58,17 @@ export async function chargerSemaine() {
   }
   etat.erreurSemaine = false;
   return lue;
+}
+
+/** Passe au menu mis de côté, avec la liste que l'appareil en a. Renvoie false si rien n'attendait. */
+export function prendreSuivante() {
+  if (suivante === undefined) return false;
+  etat.semaine = suivante;
+  suivante = undefined;
+  ecrire(CLE_SEMAINE, etat.semaine);
+  poserListe();
+  prevenir();
+  return true;
 }
 
 // ---------------------------------------------------------------- Extras de la semaine

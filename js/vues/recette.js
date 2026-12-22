@@ -6,7 +6,8 @@ import {
   contenu, platDeLaSemaine, platDuSoir, origine, midisSemaine, estMidi, estCuisine, estRetire, estCongele, assiettes, reglerAssiettes,
   remplacable, basculerRetire, basculerCuisine, noteDe, quelSoir, contientInterdit,
 } from '../magasin.js';
-import { semaineConnue, chargerPassees, repasDe, noteDuRepas, assiettesDe } from '../historique.js';
+import { semaineConnue, semaineDuPlat, chargerPassees, repasDuMenu, noteDuRepas, assiettesDe } from '../historique.js';
+import { periodeLongue } from '../dates.js';
 import { platDuFavori, peutRefaire } from '../refaire.js';
 import { toucherFavori, oterFavori } from '../favori.js';
 import { texteContient, minuscule } from '../mots.js';
@@ -90,7 +91,19 @@ export function recette(el, ctx) {
   const autre = c && [...(c.rechanges || []), ...midisSemaine()].find(x => x.id === id);
   if (autre) return horsMenu(el, ctx, c, autre);
   if (estFavori(id)) return naviguer(`/favoris/${idRecette(id)}`, { remplacer: true });
-  return introuvable(el);
+  return dUnMenuPasse(el, ctx, id);
+}
+
+/** Un lien reçu la semaine dernière, ou une page gardée d'un menu à l'autre : la recette est dans un menu passé. */
+async function dUnMenuPasse(el, ctx, id) {
+  let s = semaineDuPlat(id);
+  if (!s) {
+    el.innerHTML = '<div class="chargement">Chargement…</div>';
+    await chargerPassees().catch(console.error);
+    if (!ctx.ici()) return undefined;
+    s = semaineDuPlat(id);
+  }
+  return s ? naviguer(`/semaines/${s.id}/${id}`, { remplacer: true }) : introuvable(el);
 }
 
 function cetteSemaine(el, ctx, p) {
@@ -163,7 +176,7 @@ export async function recettePassee(el, ctx) {
   if (!semaineConnue(semaine)) await chargerPassees().catch(console.error);
   if (!ctx.ici()) return undefined;
   const s = semaineConnue(semaine);
-  const r = s && repasDe(s).find(x => x.plat.id === plat);
+  const r = s && repasDuMenu(s, plat);
   if (!r) return introuvable(el, 'Cette semaine n’est plus disponible.');
   const { plat: p, jour, midi } = r;
   const c = s.contenu;
@@ -173,10 +186,12 @@ export async function recettePassee(el, ctx) {
   const interdits = contient(p, prefs.exclusions);
   const geste = fiche(el, {
     p, c, retour: `semaines/${s.id}`, partage: enTexte(p, n, base(c), A),
-    haut: enTete(`${jourLong(jour)}${midi ? ' · midi' : ''}`, p, promosDuPlat(c, p).length),
+    haut: enTete(jour ? `${jourLong(jour)}${midi ? ' · midi' : ''}` : `Semaine ${periodeLongue(s.debut, s.fin)}`, p, promosDuPlat(c, p).length),
     corps: `${note ? `<p class="mot">${noteDonnee(note, 24)}</p>` : ''}
       ${interdits.length ? mot(`${texteContient(interdits)}.`, 'alerte', ' att') : ''}
-      ${ingredients(p, n, base(c), A, `<span class="note">Pour ${gens(n)}</span>`)}${preparation(p)}`,
+      ${ingredients(p, n, base(c), A, `<span class="note">Pour ${gens(n)}</span>`)}${preparation(p)}
+      ${c.exemple ? mot(`Démonstration${NB}: prix fictifs.`, 'info') : ''}
+      <div class="gestes"><a class="btn sec" href="./">Voir le menu de la semaine</a></div>`,
   });
   el.onclick = e => {
     const act = e.target.closest('[data-act]')?.dataset.act;

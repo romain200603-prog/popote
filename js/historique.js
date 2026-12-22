@@ -96,6 +96,14 @@ export async function chargerPassees() {
   gardees = data;
   ecrire(CLE_PASSEES, data);
 }
+/** Un plat d'un menu, même s'il a été remplacé : un dîner, un midi ou une recette de rechange. */
+const platDuMenu = (s, id) => {
+  const midi = midisDe(s).find(m => m.id === id);
+  const plat = midi || [...s.contenu.plats, ...(s.contenu.rechanges || [])].find(p => p.id === id);
+  return plat ? { plat, jour: plat.jour || null, midi: !!midi } : null;
+};
+/** Le dernier menu passé, parmi ceux que l'appareil connaît, où l'on trouve ce plat. */
+export const semaineDuPlat = id => passees().find(s => platDuMenu(s, id)) || null;
 export const semaineConnue = id => (etat.semaine?.id === id ? etat.semaine : passees().find(s => s.id === id)) || null;
 
 const extrasDe = id => (etat.semaine?.id === id ? etat.extras : lireExtras(id));
@@ -127,6 +135,8 @@ export function repasDe(s) {
     ...ranger(s.contenu, x).map((plat, k) => ({ plat, jour: soirs[k], midi: false })),
   ].sort((a, b) => (a.jour < b.jour ? -1 : a.jour > b.jour ? 1 : b.midi - a.midi));
 }
+/** Un repas de cette semaine : tel que la personne l'avait rangé, ou à sa place d'origine. */
+export const repasDuMenu = (s, id) => repasDe(s).find(r => r.plat.id === id) || platDuMenu(s, id);
 export const retiresDe = s => retiresAffiches(listeDe(s.id)?.retires || [], s.contenu, extrasDe(s.id));
 export const noteDuRepas = (s, p) => extrasDe(s.id).notes[p.id] || null;
 /** Les assiettes d'un repas d'une semaine passée. */
