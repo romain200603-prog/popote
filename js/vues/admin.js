@@ -3,6 +3,7 @@ import { supa } from '../supa.js';
 import { etat, chargerSemaine, chargerListe } from '../store.js';
 import { valider, totaux, prixParPersonne, UNITES, RAYONS, platsTries } from '../calc.js';
 import { esc, euros, toast, confirmer, traduire, nombre, slug, ajouterJours, dateLocale, versISO, fmtDate, periode, cap, vide, image, NB } from '../ui.js';
+import { adressePhoto } from '../photos.js';
 import { naviguer, surQuitter } from '../nav.js';
 import { reserve } from './pages.js';
 import { CONFIG } from '../config.js';
@@ -13,19 +14,19 @@ const TAGS = { porc: 'Porc', boeuf: 'Bœuf', volaille: 'Volaille', poisson: 'Poi
 const SOURCE = 'Prospectus papier et relevé en magasin';
 
 // Photos des plats : dossier public « plats » de Supabase, où seuls les admins peuvent écrire.
-// L'app iPhone montre la photo à la place de l'illustration ; le site garde ses illustrations.
+// Le site et l'app iPhone montrent la photo à la place de l'illustration.
 const PHOTOS = 'plats';
 const PREFIXE_PHOTO = `${CONFIG.supabaseUrl}/storage/v1/object/public/${PHOTOS}/`;
 const photoValide = u => typeof u === 'string' && u.startsWith(PREFIXE_PHOTO) && !/[\s"'<>]/.test(u);
 
-// Les trois sortes de plats d'une semaine. Le site ne montre que les dîners ; l'app iPhone lit aussi
-// les midis (pour ceux qui les ont choisis) et les plats de rechange (pour remplacer un dîner).
+// Les trois sortes de plats d'une semaine : les dîners, les midis (pour ceux qui les ont choisis)
+// et les plats de rechange (pour remplacer un dîner).
 const GROUPES = {
   plats: { titre: 'Dîners', ce: 'ce dîner', nouveau: 'Nouveau dîner', nom: 'Nom du dîner', ajout: 'Ajouter un dîner', jour: true, accroche: false, minutes: 30 },
   midis: { titre: 'Repas du midi', ce: 'ce midi', nouveau: 'Nouveau midi', nom: 'Nom du midi', ajout: 'Ajouter un midi', jour: true, accroche: true, minutes: 20,
-    note: 'Facultatifs. L’app les propose à ceux qui ont choisi les midis, les jours qu’ils ont choisis. Le site ne les montre pas. Un midi par jour au plus.' },
+    note: 'Facultatifs. Seuls ceux qui ont choisi les midis les voient, les jours qu’ils ont choisis. Un midi par jour au plus.' },
   rechanges: { titre: 'Plats de rechange', ce: 'ce plat de rechange', nouveau: 'Nouveau plat de rechange', nom: 'Nom du plat', ajout: 'Ajouter un plat de rechange', jour: false, accroche: true, minutes: 30,
-    note: 'Facultatifs. Dans l’app, on peut remplacer un dîner par l’un d’eux. Ils n’ont pas de jour : ils prennent celui du dîner remplacé.' },
+    note: 'Facultatifs. Chacun peut remplacer un dîner par l’un d’eux. Ils n’ont pas de jour : ils prennent celui du dîner remplacé.' },
 };
 const SORTES = Object.keys(GROUPES);
 /** Tous les plats de la semaine, dîners, midis et rechanges. */
@@ -42,7 +43,7 @@ export async function semaines(el) {
   document.title = 'Espace admin · PopoteMenu';
   el.innerHTML = `<div class="w page">
     <div class="tete"><p class="kick">Espace admin</p><h1 tabindex="-1">Les semaines</h1>
-    <p class="sub">Une semaine en brouillon n’est visible que par toi. Une fois publiée, tout le monde la voit : le site montre la semaine en cours, ou la prochaine.</p></div>
+    <p class="sub">Une semaine en brouillon n’est visible que par toi. Une fois publiée, tout le monde la voit : le site et l’app montrent la semaine en cours, ou la prochaine.</p></div>
     <div class="acts"><button type="button" class="btn" data-act="nouvelle">Nouvelle semaine</button></div>
     <div id="a-liste" class="note mt16">Chargement…</div></div>`;
   const [{ data, error }, signales] = await Promise.all([
@@ -50,11 +51,11 @@ export async function semaines(el) {
     supa.from('signalements').select('semaine_id').eq('statut', 'nouveau').limit(5000),
   ]);
   if (error) { el.querySelector('#a-liste').textContent = traduire(error); return; }
-  // Prix signalés depuis l'app iPhone, en attente, par semaine. Sans réponse : pas de pastille.
+  // Prix signalés en attente, par semaine. Sans réponse : pas de pastille.
   const nbSignales = {};
   for (const r of signales.data || []) nbSignales[r.semaine_id] = (nbSignales[r.semaine_id] || 0) + 1;
   el.querySelector('#a-liste').outerHTML = data.length
-    ? `<ul class="sems">${data.map(s => `<li><div><b>Semaine ${esc(periode(s.debut, s.fin))}</b>
+    ? `<ul class="a-sems">${data.map(s => `<li><div><b>Semaine ${esc(periode(s.debut, s.fin))}</b>
         <span class="statut ${s.statut}">${s.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</span>${s.id === etat.semaine?.id ? ' <span class="badge">Affichée sur le site</span>' : ''}${nbSignales[s.id] ? ` <span class="badge signale">${nbSignales[s.id]}${NB}prix signalé${nbSignales[s.id] > 1 ? 's' : ''}</span>` : ''}
         <span class="note">Modifiée le ${esc(fmtDate(s.updated_at.slice(0, 10), { day: 'numeric', month: 'long' }))}</span></div>
         <a class="btn sec" href="admin/semaine/${esc(s.id)}">Modifier</a></li>`).join('')}</ul>`
@@ -167,7 +168,7 @@ export async function editeur(el, ctx) {
   if (error || !data) { el.innerHTML = vide('Semaine introuvable', error ? traduire(error) : 'Elle a peut-être été supprimée.', '<a class="btn" href="admin">Toutes les semaines</a>'); return; }
   const S = { ...data, contenu: normaliser(structuredClone(data.contenu)) };
   let modifie = false;
-  // Prix signalés depuis l'app iPhone (proposition 38), du plus récent au plus ancien. Une erreur n'empêche pas d'éditer.
+  // Prix signalés, du plus récent au plus ancien. Une erreur n'empêche pas d'éditer.
   const lus = await supa.from('signalements').select('id, article_id, article_nom, format, prix_releve, prix_vu, magasin, created_at')
     .eq('semaine_id', id).eq('statut', 'nouveau').order('created_at', { ascending: false }).limit(500);
   let signales = lus.error ? [] : lus.data;
@@ -212,6 +213,7 @@ export async function editeur(el, ctx) {
   const blocPlat = s => (p, i) => {
     const G = GROUPES[s];
     const k = `${s}.${i}`;
+    const photo = adressePhoto(p);
     return `<div class="plat-ed">
     <h3>${esc(p.nom || G.nouveau)}<button type="button" class="x" data-act="suppr-plat" data-g="${s}" data-i="${i}" aria-label="Supprimer ${G.ce}">×</button></h3>
     <div class="ed-grille">
@@ -223,14 +225,14 @@ export async function editeur(el, ctx) {
     </div>
     <div class="champ"><span class="lab">Photo</span>
       <div class="photo-ed">
-        ${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.nom || G.ce)}" width="120" height="80" loading="lazy">` : '<span class="photo-vide">Pas de photo</span>'}
-        <button type="button" class="btn sec" data-act="choisir-photo" data-g="${s}" data-i="${i}">${p.photo ? 'Changer la photo' : 'Ajouter une photo'}</button>
+        ${photo ? `<img src="${esc(photo)}" alt="Photo de ${esc(p.nom || G.ce)}" width="120" height="80" loading="lazy">` : '<span class="photo-vide">Pas de photo</span>'}
+        <button type="button" class="btn sec" data-act="choisir-photo" data-g="${s}" data-i="${i}">${photo ? 'Changer la photo' : 'Ajouter une photo'}</button>
         ${p.photo ? `<button type="button" class="btn sec" data-act="suppr-photo" data-g="${s}" data-i="${i}">Retirer la photo</button>` : ''}
         <input type="file" accept="image/*" class="fichier-cache" tabindex="-1" aria-hidden="true" data-photo="${s}.${i}">
       </div>
-      <small>Dans l’app iPhone, la photo remplace l’illustration (le site garde l’illustration). Elle est recadrée au centre en 3:2 et réduite à 1500 × 1000 avant l’envoi. Seulement des photos que tu as le droit d’utiliser : les tiennes, ou libres de droits.</small>
+      <small>${photo && !p.photo ? 'Photo fournie avec PopoteMenu pour cette recette. ' : ''}La photo remplace l’illustration, sur le site et dans l’app. Elle est recadrée au centre en 3:2 et réduite à 1500 × 1000 avant l’envoi. Seulement des photos que tu as le droit d’utiliser : les tiennes, ou libres de droits.</small>
     </div>
-    ${G.accroche ? champ('Accroche, facultative : une ligne courte montrée dans l’app', `${k}.accroche`, texte(`${k}.accroche`, p.accroche || '', ' maxlength="60" placeholder="Ex. : Le même bœuf haché en promo"')) : ''}
+    ${G.accroche ? champ('Accroche, facultative : une ligne courte sous le nom du plat', `${k}.accroche`, texte(`${k}.accroche`, p.accroche || '', ' maxlength="60" placeholder="Ex. : Le même bœuf haché en promo"')) : ''}
     <div class="champ"><span class="lab">Contient</span><div class="coches" data-tags>${Object.entries(TAGS).map(([t, n]) => `<label class="coche"><input type="checkbox" value="${t}" data-f="${k}.tags"${p.tags.includes(t) ? ' checked' : ''}>${n}</label>`).join('')}</div></div>
     <div class="champ"><span class="lab">Ingrédients</span>
       <div class="ing-t"><span>Article de la semaine</span><span>Nom affiché</span><span>Quantité</span><span>Unité</span><span>Part du paquet</span><span></span></div>
@@ -268,7 +270,7 @@ export async function editeur(el, ctx) {
     const groupes = new Map();
     for (const r of signales) groupes.set(r.article_id, [...(groupes.get(r.article_id) || []), r]);
     return `<section><h2>Prix signalés · ${signales.length}</h2>
-      <p class="note">Envoyés depuis l’app iPhone par des personnes qui ont vu un autre prix en magasin. Vérifie avant de corriger : un magasin peut avoir un prix différent des autres. « Mettre » change le prix de l’article ci-dessous ; les signalements sont classés une fois la semaine enregistrée.</p>
+      <p class="note">Envoyés depuis le site ou l’app par des personnes qui ont vu un autre prix en magasin. Vérifie avant de corriger : un magasin peut avoir un prix différent des autres. « Mettre » change le prix de l’article ci-dessous ; les signalements sont classés une fois la semaine enregistrée.</p>
       ${[...groupes.entries()].map(blocSignale).join('')}
     </section>`;
   };
@@ -352,7 +354,7 @@ export async function editeur(el, ctx) {
         <ul class="msgs">${platsTries(c).map(p => `<li>${esc(cap(fmtDate(p.jour, { weekday: 'short', day: 'numeric' })))} · ${esc(p.nom)} : <b>${euros(prixParPersonne(c, p))}</b> par personne</li>`).join('')}</ul>`;
       if (c.midis.length) {
         const M = totaux({ ...c, plats: [...c.plats, ...c.midis] }, c.personnes_base, []);
-        resume += `<p class="note">Dans l’app, avec les ${c.midis.length} midis : <b>${euros(M.total)}</b> au lieu de ${euros(M.normal)}, pour ${c.personnes_base} personnes (${M.articles} articles).</p>
+        resume += `<p class="note">Avec les ${c.midis.length} midis : <b>${euros(M.total)}</b> au lieu de ${euros(M.normal)}, pour ${c.personnes_base} personnes (${M.articles} articles).</p>
         <ul class="msgs">${platsTries({ plats: c.midis }).map(p => `<li>${esc(cap(fmtDate(p.jour, { weekday: 'short', day: 'numeric' })))} midi · ${esc(p.nom)} : <b>${euros(prixParPersonne(c, p))}</b> par personne</li>`).join('')}</ul>`;
       }
     }
@@ -380,6 +382,12 @@ export async function editeur(el, ctx) {
     else o[cle] = input.value;
   }
 
+  /** Le plat a gardé son nom, à un détail près : tous les mots de son identifiant y sont encore. */
+  const memeRecette = p => {
+    const mots = slug(p.nom.replace(/pommes de terre/i, '$& pdt')).split('-');
+    return p.id.replace(/-\d+$/, '').split('-').every(m => mots.includes(m));
+  };
+
   // Un nouvel article ou dîner reçoit un identifiant lisible quand on quitte son nom.
   function nommer(f) {
     const parts = f.split('.');
@@ -394,8 +402,11 @@ export async function editeur(el, ctx) {
     }
     if (GROUPES[parts[0]] && parts[2] === 'nom' && parts.length === 3) {
       const p = c[parts[0]][Number(parts[1])];
-      if (!p.id.startsWith('nouveau-') || !p.nom.trim()) return false;
-      // Un identifiant unique parmi tous les plats : l'app range les midis et les rechanges avec les dîners.
+      if (!p.nom.trim()) return false;
+      // Un plat repris de la semaine d'avant et renommé devient une autre recette : sans nouvel identifiant, il garderait
+      // la photo et les cœurs de l'ancienne. Une semaine publiée garde les siens, les listes des gens s'en servent déjà.
+      if (!p.id.startsWith('nouveau-') && (S.statut === 'publiee' || memeRecette(p))) return false;
+      // Un identifiant unique parmi tous les plats : les midis et les rechanges se rangent avec les dîners.
       p.id = unique(slug(p.nom), new Set(tousLesPlats(c).map(x => x.id)));
       return true;
     }
@@ -461,7 +472,7 @@ export async function editeur(el, ctx) {
       case 'suppr-photo':
         delete c[s][i].photo;
         marquer(); redessiner();
-        toast('Photo retirée : l’app remontrera l’illustration une fois la semaine enregistrée.');
+        toast('Photo retirée. Enregistre la semaine pour que le changement soit visible.');
         return;
       case 'sig-mettre': {
         const a = c.articles.find(x => x.id === b.dataset.a);
@@ -498,7 +509,7 @@ export async function editeur(el, ctx) {
         return;
       case 'publier': {
         if (controle().erreurs.length) return toast('Corrige d’abord les erreurs du contrôle.');
-        if (!(await confirmer({ titre: 'Publier cette semaine ?', texte: 'Elle sera visible par tout le monde sur le site.', ok: 'Publier' }))) return;
+        if (!(await confirmer({ titre: 'Publier cette semaine ?', texte: 'Elle sera visible par tout le monde, sur le site et dans l’app.', ok: 'Publier' }))) return;
         try {
           await enregistrer();
           const { error: err } = await supa.from('semaines').update({ statut: 'publiee', publiee_le: new Date().toISOString() }).eq('id', S.id);
@@ -511,7 +522,7 @@ export async function editeur(el, ctx) {
         return;
       }
       case 'depublier': {
-        if (!(await confirmer({ titre: 'Dépublier cette semaine ?', texte: 'Elle disparaîtra du site, sans être effacée.', ok: 'Dépublier' }))) return;
+        if (!(await confirmer({ titre: 'Dépublier cette semaine ?', texte: 'Elle disparaîtra du site et de l’app, sans être effacée.', ok: 'Dépublier' }))) return;
         const { error: err } = await supa.from('semaines').update({ statut: 'brouillon' }).eq('id', S.id);
         if (err) return toast(messageBase(err));
         S.statut = 'brouillon';

@@ -3,9 +3,8 @@ import { etat } from '../store.js';
 import { CONFIG } from '../config.js';
 import { esc, jourLong, periode, vide } from '../ui.js';
 
-const MAJ = '19 décembre 2026';
-// La politique de confidentialité a suivi l'app iPhone : signalements de prix et sauvegarde iCloud.
-const MAJ_CONFIDENTIALITE = '22 décembre 2026';
+// Dernière mise à jour de chaque texte
+const MAJ = { mentions: '22 décembre 2026', confidentialite: '22 décembre 2026', conditions: '19 décembre 2026' };
 const contact = () => (CONFIG.contact
   ? `<a class="lien" href="mailto:${esc(CONFIG.contact)}">${esc(CONFIG.contact)}</a>`
   : '<span class="acompleter">adresse de contact à venir</span>');
@@ -31,7 +30,7 @@ export function prix(el) {
     <ul class="regles">
       <li><h2>Relevés en magasin</h2><p>Les prix viennent du prospectus papier et des étiquettes en magasin, jamais du site ni de l’appli de l’enseigne. ${releve}</p></li>
       <li><h2>Seulement les faits</h2><p>Le produit, son format, son prix et ses dates, rédigés par PopoteMenu. Aucune photo, page ni texte du prospectus n’est repris.</p></li>
-      <li><h2>Datés, à vérifier</h2><p>${validite}Un prix ou un stock peut changer : vérifie en magasin.</p></li>
+      <li><h2>Datés, à vérifier</h2><p>${validite}Un prix ou un stock peut changer : vérifie en magasin. Tu vois un autre prix ? Dans ta liste, touche « ⋯ » à côté de l’article, puis « Prix différent » : il sera vérifié, puis corrigé pour tout le monde.</p></li>
       <li><h2>Un service indépendant</h2><p>PopoteMenu n’a aucun lien avec les enseignes citées. Leur nom sert seulement à dire où les offres sont valables.</p></li>
       <li><h2>Une erreur, un retrait ?</h2><p>Écris à ${contact()} : le contenu concerné est corrigé ou retiré.</p></li>
     </ul>
@@ -39,9 +38,26 @@ export function prix(el) {
 }
 
 // ---------------------------------------------------------------- Mentions légales
+// Les photos fournies avec le site (js/photos.js), sous licence Unsplash.
+const CREDITS = [
+  ['penne au saumon', 'Victoria Shes', 'aXZDr6Or8H0'],
+  ['poulet rôti', 'Cisco Lin', 'YMkX5NjURhk'],
+  ['hachis parmentier', 'The Fry Family Food Co.', 'LHr6EN-B8NQ'],
+  ['quiche', 'James Harris', 'vrNs8Y8exAQ'],
+  ['riz sauté', 'maxine guo', 'S73Q02otMCY'],
+  ['spaghetti bolognaise', 'Homescreenify', 'sA3wymYqyaI'],
+  ['curry de poulet', 'gabbiistudios', '7ZGOtqVZtAk'],
+  ['tortilla', 'Manuel Torres Garcia', 'zKYPfn7j8eU'],
+  ['omelette', 'Amin Zabardast', 'TpdD-DDOF6Q'],
+  ['velouté de carottes', 'Cala', 'w6ftFbPCs9I'],
+  ['salade de riz', 'Ft. Talebi', 'AC4LyXZG1Is'],
+  ['penne à la tomate', 'Mohammad Fahim', 'wNnHTVzuEvM'],
+  ['spaghetti aux lardons', 'Studio Crevettes', 'VO5r54j8yc8'],
+];
+
 export function mentions(el) {
   page(el, 'Mentions légales', `
-    <p class="note">Dernière mise à jour : ${MAJ}</p>
+    <p class="note">Dernière mise à jour : ${MAJ.mentions}</p>
     <h2>Éditeur</h2>
     <p>PopoteMenu est édité par ${editeur()}, particulier, directeur de la publication.<br>Contact : ${contact()}</p>
     <h2>Hébergement</h2>
@@ -50,9 +66,10 @@ export function mentions(el) {
     <h2>Prix et enseignes</h2>
     <p>PopoteMenu est un service indépendant, sans lien avec les enseignes citées. Les prix sont relevés à la main et donnés à titre indicatif : voir <a class="lien" href="prix">d’où viennent les prix</a>. Les noms et marques des enseignes appartiennent à leurs propriétaires.</p>
     <h2>Propriété intellectuelle</h2>
-    <p>Le nom PopoteMenu, les textes, les recettes, les illustrations et le code du site sont protégés. Leur reproduction sans accord de l’éditeur n’est pas autorisée.</p>
+    <p>Le nom PopoteMenu, les textes, les recettes, les illustrations et le code du site sont protégés. Leur reproduction sans accord de l’éditeur n’est pas autorisée. Les photos, les icônes et la police des titres appartiennent à leurs auteurs.</p>
     <h2>Crédits</h2>
-    <p>Police des titres : Bricolage Grotesque (SIL Open Font License 1.1).</p>
+    <p><b>Photos des plats</b> : Unsplash, licence Unsplash. ${CREDITS.map(([plat, auteur, id]) => `<a class="lien" href="https://unsplash.com/photos/${id}" rel="noopener">${esc(auteur)}</a> (${plat})`).join(', ')}. Elles donnent une idée du plat, qui peut être un peu différent dans ton assiette.</p>
+    <p><b>Icônes</b> : Lucide, licence ISC. <b>Police des titres</b> : Bricolage Grotesque, SIL Open Font License 1.1. <b>Bibliothèque</b> : supabase-js, licence MIT.</p>
     <h2>Données personnelles</h2>
     <p>La façon dont PopoteMenu utilise tes données est décrite dans la <a class="lien" href="confidentialite">politique de confidentialité</a>.</p>`);
 }
@@ -60,7 +77,7 @@ export function mentions(el) {
 // ---------------------------------------------------------------- Confidentialité
 export function confidentialite(el) {
   page(el, 'Politique de confidentialité', `
-    <p class="note">Dernière mise à jour : ${MAJ_CONFIDENTIALITE}</p>
+    <p class="note">Dernière mise à jour : ${MAJ.confidentialite}</p>
     <h2>En bref</h2>
     <ul>
       <li>PopoteMenu n’affiche aucune publicité et n’utilise aucun outil de mesure d’audience ni aucun traceur.</li>
@@ -71,24 +88,31 @@ export function confidentialite(el) {
     <h2>Qui est responsable</h2>
     <p>Le responsable du traitement est ${editeur()}, éditeur de PopoteMenu. Pour toute question sur tes données : ${contact()}.</p>
     <h2>Les données utilisées</h2>
-    <p><b>Sans compte</b> : ta liste de courses (nombre de personnes, articles cochés, dîners retirés) reste sur ton appareil, dans la mémoire du navigateur. Elle n’est envoyée nulle part.</p>
-    <p><b>Avec un compte</b> :</p>
+    <p><b>Sans compte</b> : ta liste de courses, ce que tu changes dans ta semaine et tes réglages restent sur ton appareil, dans la mémoire du navigateur. Rien n’est envoyé, sauf un prix que tu choisis de signaler.</p>
+    <p><b>Avec un compte</b>, PopoteMenu enregistre :</p>
     <ul>
       <li>ton adresse e-mail et ton mot de passe, enregistré sous une forme qui ne permet pas de le relire ;</li>
       <li>ton prénom, si tu le donnes, et le nombre de personnes par défaut ;</li>
       <li>ce que tu ne manges pas (porc, bœuf, volaille, poisson), seulement si tu le coches : ce choix sert uniquement à signaler les plats concernés, et tu peux le retirer à tout moment ;</li>
-      <li>tes listes de courses de chaque semaine, tes recettes favorites et, quand tu indiques avoir fini tes courses, le total et l’économie de la semaine.</li>
+      <li>tes listes de courses de chaque semaine (nombre de personnes, articles cochés, dîners retirés), tes recettes favorites et, quand tu indiques avoir fini tes courses, le total et l’économie de la semaine.</li>
     </ul>
-    <p><b>Dans l’app iPhone</b> : ce que tu changes dans ta semaine (ajouts, prix corrigés, ordre des dîners, notes, budget, réglages) reste sur ton iPhone. Si la sauvegarde iCloud est allumée, une copie est gardée dans ton propre compte iCloud, chez Apple : PopoteMenu ne peut pas la lire.</p>
-    <p><b>Quand tu signales un prix</b> depuis l’app iPhone : seuls le produit, son prix dans PopoteMenu, le prix que tu as vu et, si tu l’indiques, ton magasin (ville ou code postal) sont envoyés. Le signalement n’est lié ni à ton compte ni à ton adresse e-mail.</p>
+    <p>Tes ajouts, les prix que tu corriges, l’ordre des dîners, tes notes, ton budget et tes autres réglages restent sur ton appareil, même avec un compte.</p>
+    <p><b>Dans l’app iPhone</b>, c’est pareil. Si la sauvegarde iCloud est allumée, une copie de ce qui reste sur ton iPhone est gardée dans ton propre compte iCloud, chez Apple : PopoteMenu ne peut pas la lire.</p>
+    <p><b>Quand tu signales un prix</b>, depuis le site ou l’app iPhone : seuls le produit, son prix dans PopoteMenu, le prix que tu as vu et, si tu l’indiques, ton magasin (ville ou code postal) sont envoyés. Le signalement n’est lié ni à ton compte ni à ton adresse e-mail.</p>
     <h2>Pourquoi</h2>
     <p>Ces données servent seulement à faire fonctionner ton compte : retrouver ta liste sur tous tes appareils, garder tes favoris et calculer tes économies. Leur base légale est l’exécution du service que tu demandes en créant un compte ; pour ce que tu ne manges pas, c’est ton accord, donné en cochant. Les signalements de prix servent seulement à vérifier et corriger les prix de la semaine.</p>
     <h2>Combien de temps</h2>
-    <p>Tant que ton compte existe. Quand tu le supprimes, ton compte, tes préférences, tes favoris et tes listes sont effacés. Les signalements de prix sont gardés avec la semaine qu’ils concernent.</p>
+    <p>Tant que ton compte existe. Quand tu le supprimes, ton compte, tes préférences, tes favoris et tes listes sont effacés. Les signalements de prix sont gardés avec la semaine qu’ils concernent. Ce qui est sur ton appareil y reste jusqu’à ce que tu l’effaces.</p>
     <h2>Qui y a accès</h2>
     <p>L’éditeur de PopoteMenu, et deux prestataires qui agissent pour son compte : Supabase, qui héberge les comptes, les données et les signalements de prix à Paris, et GitHub, qui héberge les pages du site et, comme tout hébergeur, enregistre l’adresse IP des visiteurs dans ses journaux techniques.</p>
     <h2>Sur ton appareil</h2>
-    <p>PopoteMenu ne dépose aucun cookie publicitaire ni de mesure d’audience. Le site garde dans la mémoire du navigateur ta connexion et ta liste de courses, ce qui est nécessaire à son fonctionnement.</p>
+    <p>PopoteMenu ne dépose aucun cookie. Le site se sert de la mémoire du navigateur, seulement pour fonctionner. Elle contient :</p>
+    <ul>
+      <li>ta connexion et une copie de ton compte, effacées quand tu te déconnectes ;</li>
+      <li>tes listes de courses, ce que tu changes dans ta semaine, tes notes, tes réglages, les minuteurs en cours et les semaines passées ;</li>
+      <li>une copie du site, du dernier menu et des photos déjà vues, pour l’ouvrir sans réseau, dans le magasin par exemple.</li>
+    </ul>
+    <p>Pour tout effacer, supprime les données de PopoteMenu dans les réglages de ton navigateur. Les images à partager (liste, menu, année) sont fabriquées sur ton appareil et ne passent pas par PopoteMenu.</p>
     <h2>Tes droits</h2>
     <p>Tu peux accéder à tes données, les corriger, les supprimer, les récupérer ou t’opposer à leur utilisation. La plupart se font directement depuis « Mon compte » ; pour le reste, écris à ${contact()}. Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL (cnil.fr).</p>`);
 }
@@ -96,7 +120,7 @@ export function confidentialite(el) {
 // ---------------------------------------------------------------- Conditions d'utilisation
 export function conditions(el) {
   page(el, 'Conditions d’utilisation', `
-    <p class="note">Dernière mise à jour : ${MAJ}</p>
+    <p class="note">Dernière mise à jour : ${MAJ.conditions}</p>
     <h2>Le service</h2>
     <p>PopoteMenu propose chaque semaine des menus construits à partir des promotions d’un supermarché, avec les recettes et la liste de courses. Le service est gratuit.</p>
     <h2>Les prix</h2>

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Fabrique les pages HTML du site à partir de outils/page.html.
+"""Fabrique les pages HTML du site à partir de outils/page.html, et sw.js, qui garde une copie du site
+pour l'ouvrir sans réseau.
 
-À relancer après un changement de outils/page.html, ou de l'adresse de base (base) ou de
-l'adresse Supabase (supabaseUrl) dans js/config.js :
+À relancer après tout changement dans js/, assets/, img/ ou outils/, avant de mettre en ligne :
 
     python3 outils/pages.py
 
 GitHub Pages sert chaque page depuis son propre dossier (promos/index.html…), sans redirection.
-Les adresses qui changent chaque semaine (/recette/…, /admin/semaine/…) passent par 404.html,
+Les adresses qui changent chaque semaine (/recette/…, /cuisine/…, /semaines/…, /admin/semaine/…) passent par 404.html,
 qui charge le même site : la bonne page s'affiche quand même.
 """
+import hashlib
 import html
 import json
 import re
@@ -33,13 +34,17 @@ if not re.fullmatch(r'/([\w.-]+/)*', BASE):
 if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co', SUPABASE, re.I):
     raise SystemExit("supabaseUrl doit ressembler à https://abcdefgh.supabase.co")
 
-# Politique de sécurité : rien d'autre que le site, la bibliothèque Supabase (jsDelivr) et la base Supabase.
+# Le dossier public des photos des plats envoyées depuis l'admin.
+PHOTOS = f'{SUPABASE}/storage/v1/object/public/plats/'
+
+# Politique de sécurité : rien d'autre que le site et la base Supabase.
 # Images : celles du site, et les photos des plats envoyées depuis l'admin (dossier public « plats »).
 CSP = '; '.join([
     "default-src 'none'",
-    "script-src 'self' https://cdn.jsdelivr.net",
+    "script-src 'self'",
+    "worker-src 'self'",
     "style-src 'self'",
-    f"img-src 'self' data: {SUPABASE}/storage/v1/object/public/plats/",
+    f"img-src 'self' data: {PHOTOS}",
     "font-src 'self'",
     f"connect-src 'self' {SUPABASE} {SUPABASE.replace('https:', 'wss:')}",
     "manifest-src 'self'",
@@ -55,13 +60,22 @@ ACCUEIL = ('PopoteMenu · Le menu de la semaine selon les promos',
 # dossier : (titre, description, à indexer par les moteurs de recherche)
 PAGES = {
     '': (*ACCUEIL, True),
-    'promos': ('Les promos de la semaine · PopoteMenu',
-               'Les promos de la semaine relevées en magasin, et les dîners où elles servent.', True),
+    'organiser': ('Organiser ma semaine · PopoteMenu', 'Change les dîners de soir, règle les assiettes, saute un soir.', False),
     'liste': ('Ma liste de courses · PopoteMenu',
               'La liste de courses des dîners de la semaine, rangée par rayon, avec le prix de chaque article.', True),
+    'magasin': ('Mode magasin · PopoteMenu', 'Ta liste de courses, rayon par rayon.', False),
+    'recap': ('Courses terminées · PopoteMenu', 'Ce que tu as payé et économisé cette semaine.', False),
+    'restes': ('Ce qu’il te restera · PopoteMenu', 'Les paquets pas finis de la semaine, et des idées pour les finir.', False),
+    'rayons': ('Ordre des rayons · PopoteMenu', 'Range les rayons comme dans ton magasin.', False),
+    'promos': ('Les promos de la semaine · PopoteMenu',
+               'Les promos de la semaine relevées en magasin, avec leur prix au kilo, et les dîners où elles servent.', True),
+    'profil': ('Mon profil · PopoteMenu', 'Tes économies, tes semaines, tes favoris et tes réglages.', False),
+    'reglages': ('Réglages · PopoteMenu', 'Ton menu sur mesure : personnes, dîners, midis, budget, régimes.', False),
+    'economies': ('Mes économies · PopoteMenu', 'Ce que tu as économisé grâce aux promos, semaine après semaine.', False),
+    'annee': ('Ton année · PopoteMenu', 'Ce que tu as économisé cette année.', False),
+    'semaines': ('Mes semaines · PopoteMenu', 'Les menus des semaines passées et ce qu’ils ont coûté.', False),
     'favoris': ('Mes favoris · PopoteMenu', 'Les recettes que tu as gardées.', False),
     'compte': ('Mon compte · PopoteMenu', 'Ton compte PopoteMenu.', False),
-    'economies': ('Mes économies · PopoteMenu', 'Ce que tu as économisé grâce aux promos, semaine après semaine.', False),
     'connexion': ('Connexion · PopoteMenu', 'Connecte-toi à PopoteMenu.', False),
     'inscription': ('Créer un compte · PopoteMenu', 'Crée ton compte PopoteMenu, gratuit.', False),
     'mot-de-passe-oublie': ('Mot de passe oublié · PopoteMenu', 'Reçois un lien pour choisir un nouveau mot de passe.', False),
@@ -73,16 +87,36 @@ PAGES = {
     'admin': ('Espace admin · PopoteMenu', 'Espace réservé à l’équipe de PopoteMenu.', False),
 }
 
+# La vue que chaque page affiche en premier, quand elle vaut la peine d'être chargée d'avance.
+VUES = {'': 'menu', 'liste': 'liste', 'magasin': 'magasin', 'promos': 'promos', 'profil': 'profil'}
+
 MODELE = (RACINE / 'outils' / 'page.html').read_text(encoding='utf-8')
 
 
-def page(titre, description, indexer):
+def modules(*departs):
+    """Les scripts à charger d'avance : ceux que les scripts de départ importent, de proche en proche.
+    Sans cette liste, le navigateur les découvre un étage après l'autre."""
+    vus = []
+    a_lire = [RACINE / 'js' / d for d in departs]
+    while a_lire:
+        f = a_lire.pop(0)
+        if f in vus:
+            continue
+        vus.append(f)
+        texte = f.read_text(encoding='utf-8') if f.parent.name != 'externe' else ''
+        a_lire += [(f.parent / m).resolve() for m in re.findall(r"^(?:import|export)\b[^;'`]*?from '(\.[^']+)';", texte, re.M)]
+        a_lire += [(f.parent / m).resolve() for m in re.findall(r"^import '(\.[^']+)';", texte, re.M)]
+    return ''.join(f'<link rel="modulepreload" href="{f.relative_to(RACINE).as_posix()}">\n' for f in vus if f.name != 'app.js')
+
+
+def page(titre, description, indexer, vue=None):
     remplacements = {
         '{{CSP}}': html.escape(CSP, quote=False).replace('"', '&quot;'),
         '{{BASE}}': html.escape(BASE),
         '{{TITRE}}': html.escape(titre),
         '{{DESCRIPTION}}': html.escape(description),
         '{{ROBOTS}}': '' if indexer else '<meta name="robots" content="noindex">\n',
+        '{{MODULES}}': modules('app.js', *([f'vues/{vue}.js'] if vue else [])),
     }
     texte = MODELE
     for cle, valeur in remplacements.items():
@@ -100,9 +134,9 @@ def ecrire(chemin, texte):
 
 
 for dossier, (titre, description, indexer) in PAGES.items():
-    ecrire(RACINE / dossier / 'index.html', page(titre, description, indexer))
+    ecrire(RACINE / dossier / 'index.html', page(titre, description, indexer, VUES.get(dossier)))
 
-ecrire(RACINE / '404.html', page(*ACCUEIL, False))
+ecrire(RACINE / '404.html', page(*ACCUEIL, False, 'recette'))
 
 manifeste = {
     'name': 'PopoteMenu',
@@ -124,6 +158,24 @@ ecrire(RACINE / 'manifest.webmanifest', json.dumps(manifeste, ensure_ascii=False
 
 prives = [d for d, (_, _, indexer) in PAGES.items() if not indexer]
 ecrire(RACINE / 'robots.txt', 'User-agent: *\n' + ''.join(f'Disallow: {BASE}{d}\n' for d in prives))
+
+# La copie du site pour les visites sans réseau : les scripts, les styles, les illustrations et les petites photos.
+# L'admin a besoin du réseau de toute façon, et les grandes photos se gardent quand on les a vues.
+copies = [f for motif in ('js/**/*.js', 'assets/**/*.css', 'assets/**/*.woff2', 'img/*.svg', 'img/plats/*.svg', 'img/photos/*-carre.webp')
+          for f in sorted(RACINE.glob(motif)) if f.name != 'admin.js']
+empreinte = hashlib.sha256()
+for f in [RACINE / 'index.html', RACINE / 'manifest.webmanifest', RACINE / 'outils' / 'sw.js', *copies]:
+    empreinte.update(f.name.encode() + f.read_bytes())
+fichiers = ['', 'manifest.webmanifest', *(f.relative_to(RACINE).as_posix() for f in copies)]
+sw = (RACINE / 'outils' / 'sw.js').read_text(encoding='utf-8').replace('Modèle de sw.js, fabriqué par outils/pages.py.', 'Fabriqué par outils/pages.py : ne pas modifier à la main.')
+for cle, valeur in {
+    '{{BASE}}': BASE,
+    '{{PHOTOS}}': PHOTOS,
+    '{{VERSION}}': empreinte.hexdigest()[:12],
+    '{{FICHIERS}}': json.dumps(fichiers, ensure_ascii=False, indent=2),
+}.items():
+    sw = sw.replace(cle, valeur)
+ecrire(RACINE / 'sw.js', sw)
 
 # Sans ce fichier, GitHub Pages passerait le site dans Jekyll, inutile ici.
 ecrire(RACINE / '.nojekyll', '')

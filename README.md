@@ -1,8 +1,10 @@
 # Popote
 
-Le menu de la semaine selon les promos : cinq dîners construits avec les promos de Lidl, les recettes, le prix par personne et la liste de courses rangée par rayon. Avec un compte : la liste sur tous les appareils, les favoris et le suivi des économies.
+Le menu de la semaine selon les promos : cinq dîners construits avec les promos de Lidl, et les midis si on veut, les recettes pas à pas, le prix par personne et la liste de courses rangée par rayon. Avec un compte : la liste sur tous les appareils, les favoris et le suivi des économies.
 
-Le site est fait de simples fichiers (HTML, CSS, JavaScript), sans installation ni étape de construction. Les comptes et les données sont chez Supabase.
+Le site fait la même chose que l'app iPhone, avec les mêmes calculs et les mêmes mots. Restent propres à l'iPhone : les widgets, Siri, les rappels et la sauvegarde iCloud.
+
+Il est fait de simples fichiers (HTML, CSS, JavaScript), sans installation ni étape de construction. Les comptes et les données sont chez Supabase. Dès la deuxième visite, il s'ouvre aussi sans réseau.
 
 ## Ce qu'il y a dans le dossier
 
@@ -10,23 +12,30 @@ Le site est fait de simples fichiers (HTML, CSS, JavaScript), sans installation 
 |---|---|
 | `js/config.js` | Les réglages : adresse de base, Supabase, e-mail de contact, éditeur |
 | `js/app.js` | Démarre le site : connexion, navigation entre les pages |
-| `js/vues/` | Une page par fichier : menu, recette, liste, promos, favoris, compte, économies, connexion, admin, pages légales |
-| `js/calc.js` | Les calculs : totaux, paquets à acheter, prix par personne, contrôle d'une semaine |
+| `js/vues/` | Une page par fichier : menu, recette, cuisine, organiser, liste, magasin, promos, profil, réglages, économies, admin… |
+| `js/feuilles/` | Les feuilles qui montent du bas : remplacer un dîner, corriger un prix, budget, partage, note… |
+| `js/calc.js` | Les calculs : totaux, paquets à acheter, prix par personne, contrôle d'une semaine. Les mêmes que dans l'app (Calcul.swift) |
+| `js/magasin.js`, `js/courses.js` | Ce qu'une personne change dans sa semaine et dans sa liste |
 | `js/store.js` | Lecture et écriture des données (semaine, liste, profil, favoris) |
+| `js/photos.js` | Quelle photo pour quel plat |
+| `js/externe/` | La bibliothèque Supabase, gardée avec le site (rien n'est chargé ailleurs) |
 | `assets/` | Feuille de style et police des titres (Bricolage Grotesque, licence OFL) |
-| `img/` | Illustrations des plats, icônes |
+| `img/` | Photos et illustrations des plats, icônes |
 | `supabase/migrations/` | La base de données : tables, règles d'accès (RLS), semaine d'exemple |
 | `supabase/semaine-exemple.json` | Une semaine complète, pour voir le format |
 | `supabase/emails.md` | Les e-mails de Supabase en français, à coller dans le tableau de bord |
 | `outils/page.html` | Le modèle commun de toutes les pages |
-| `outils/pages.py` | Fabrique `index.html`, `404.html` et un dossier par page à partir du modèle |
+| `outils/sw.js` | Le modèle de `sw.js`, qui garde une copie du site dans le navigateur |
+| `outils/pages.py` | Fabrique `index.html`, `404.html`, un dossier par page et `sw.js` |
 | `outils/serveur.py` | Lance le site sur ton ordinateur, comme en ligne |
 
-Les fichiers `index.html`, `404.html`, `promos/index.html`, etc. sont fabriqués par `outils/pages.py` : ne les modifie pas à la main. Après un changement de `outils/page.html`, de `base` ou de `supabaseUrl` dans `js/config.js`, relance :
+Les fichiers `index.html`, `404.html`, `promos/index.html`, `sw.js`, etc. sont fabriqués par `outils/pages.py` : ne les modifie pas à la main. Avant chaque mise en ligne, relance :
 
 ```
 python3 outils/pages.py
 ```
+
+Sans ça, un changement se voit quand même en ligne, mais la copie qui sert sans réseau reste à l'ancienne version.
 
 ## Essayer sur ton ordinateur
 
@@ -65,12 +74,12 @@ Dans le tableau de bord Supabase du projet Popote :
 Le prospectus Lidl change le jeudi et vaut jusqu'au mercredi.
 
 1. Relève les promos dans le prospectus papier ou en magasin (jamais sur lidl.fr ni l'appli Lidl).
-2. Sur le site : **Admin → Nouvelle semaine**. Elle reprend la semaine précédente, décalée de sept jours.
+2. Sur le site : **Admin → Nouvelle semaine**. Elle reprend la semaine précédente, décalée de sept jours. Un plat que tu renommes devient une nouvelle recette : il ne garde ni la photo d'origine ni les cœurs de l'ancien.
 3. Mets à jour les prix et les dîners, indique la date du relevé. Le bloc **Contrôle avant publication** doit être sans erreur.
-   Les **repas du midi** et les **plats de rechange** sont facultatifs : seule l'app iPhone les montre (les midis à ceux qui les ont choisis, les rechanges pour remplacer un dîner). Le site reste aux dîners.
-   Chaque plat peut avoir une **photo** (bouton « Ajouter une photo ») : elle est recadrée en 3:2, réduite à 1500 × 1000 et rangée dans le dossier public `plats` de Supabase. L'app iPhone la montre à la place de l'illustration ; le site garde les illustrations. Seulement des photos que tu as le droit d'utiliser (les tiennes, ou libres de droits). Pense à **Enregistrer** après l'envoi.
-4. **Publier**. Le site montre la semaine en cours, ou la prochaine si elle est déjà publiée.
-5. Pendant la semaine, regarde les **prix signalés** : depuis l'app iPhone, quand le prix vu en magasin n'est pas celui de la semaine, on peut te l'envoyer (le produit, le prix vu et, si on veut, la ville ou le code postal du magasin ; ni compte ni appareil). La liste des semaines montre une pastille jaune « N prix signalés » ; dans la semaine, la section **Prix signalés** les range par article. « Mettre 1,69 € » change le prix de l'article dans l'éditeur, puis **Enregistrer** l'applique pour tout le monde et classe ces signalements. « Ignorer » les classe sans rien changer. Les semaines d'exemple ne reçoivent pas de signalement.
+   Les **repas du midi** et les **plats de rechange** sont facultatifs : les midis se montrent à ceux qui les ont choisis, les rechanges servent à remplacer un dîner.
+   Chaque plat peut avoir une **photo** (bouton « Ajouter une photo ») : elle est recadrée en 3:2, réduite à 1500 × 1000 et rangée dans le dossier public `plats` de Supabase. Le site et l'app la montrent à la place de l'illustration. Seulement des photos que tu as le droit d'utiliser (les tiennes, ou libres de droits). Pense à **Enregistrer** après l'envoi. Treize recettes ont déjà la leur (`js/photos.js`).
+4. **Publier**. Le site et l'app montrent la semaine en cours, ou la prochaine si elle est déjà publiée. Rien d'autre à faire : pas de mise à jour de l'app, pas de nouvelle mise en ligne.
+5. Pendant la semaine, regarde les **prix signalés** : quand le prix vu en magasin n'est pas celui de la semaine, on peut te l'envoyer depuis la liste de courses (le produit, le prix vu et, si on veut, la ville ou le code postal du magasin ; ni compte ni appareil). La liste des semaines montre une pastille jaune « N prix signalés » ; dans la semaine, la section **Prix signalés** les range par article. « Mettre 1,69 € » change le prix de l'article dans l'éditeur, puis **Enregistrer** l'applique pour tout le monde et classe ces signalements. « Ignorer » les classe sans rien changer. Les semaines d'exemple ne reçoivent pas de signalement.
 
 Tu peux aussi demander à Claude de préparer la semaine en JSON à partir de ton relevé, puis la coller dans **Importer ou exporter en JSON** en bas de l'éditeur.
 
@@ -91,4 +100,5 @@ Tu peux aussi demander à Claude de préparer la semaine en JSON à partir de to
 
 - La clé Supabase du fichier `js/config.js` est une clé « publishable » : elle est faite pour être publique. Ce sont les règles d'accès de la base (RLS, dans `supabase/migrations/`) qui protègent les données : chacun ne voit et ne modifie que son profil, ses favoris et ses listes ; seules les personnes de la table `admins` peuvent écrire les semaines et envoyer des photos de plats. Tout le monde peut signaler un prix d'une semaine publiée (table `signalements`, colonnes limitées, au plus 500 en attente par semaine), mais seuls les admins les lisent et les classent.
 - Ne mets jamais la clé `secret` (ou `service_role`) dans le site.
-- Chaque page a une politique de sécurité (Content-Security-Policy) qui n'autorise que le site, la bibliothèque Supabase (jsDelivr), ta base Supabase et, pour les images, son dossier public `plats`.
+- Chaque page a une politique de sécurité (Content-Security-Policy) qui n'autorise que le site, ta base Supabase et, pour les images, son dossier public `plats`.
+- Pour changer la version de la bibliothèque Supabase : prends `dist/umd/supabase.js` dans le paquet npm `@supabase/supabase-js`, remets l'en-tête et la dernière ligne de `js/externe/supabase.js`, puis relance `outils/pages.py`.
