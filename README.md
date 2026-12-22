@@ -76,6 +76,7 @@ Le prospectus Lidl change le jeudi et vaut jusqu'au mercredi.
 1. Relève les promos dans le prospectus papier ou en magasin (jamais sur lidl.fr ni l'appli Lidl).
 2. Sur le site : **Admin → Nouvelle semaine**. Elle reprend la semaine précédente, décalée de sept jours. Un plat que tu renommes devient une nouvelle recette : il ne garde ni la photo d'origine ni les cœurs de l'ancien.
 3. Mets à jour les prix et les dîners, indique la date du relevé. Le bloc **Contrôle avant publication** doit être sans erreur.
+   Sur téléphone, touche un plat pour l'ouvrir : un plat « à compléter » bloque la publication. Ce que tu tapes reste sur l'appareil tant que tu n'as pas enregistré : si la page se ferme, tu retrouves tout en la rouvrant.
    Les **repas du midi** et les **plats de rechange** sont facultatifs : les midis se montrent à ceux qui les ont choisis, les rechanges servent à remplacer un dîner.
    Chaque plat peut avoir une **photo** (bouton « Ajouter une photo ») : elle est recadrée en 3:2, réduite à 1500 × 1000 et rangée dans le dossier public `plats` de Supabase. Le site et l'app la montrent à la place de l'illustration. Seulement des photos que tu as le droit d'utiliser (les tiennes, ou libres de droits). Pense à **Enregistrer** après l'envoi. Treize recettes ont déjà la leur (`js/photos.js`).
 4. **Publier**. Le site et l'app montrent la semaine en cours, ou la prochaine si elle est déjà publiée. Rien d'autre à faire : pas de mise à jour de l'app, pas de nouvelle mise en ligne.
