@@ -34,6 +34,9 @@ if not re.fullmatch(r'/([\w.-]+/)*', BASE):
 if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co', SUPABASE, re.I):
     raise SystemExit("supabaseUrl doit ressembler à https://abcdefgh.supabase.co")
 
+# Sans adresse de contact, la page d'aide ne propose pas d'écrire (js/vues/pages.js).
+AIDE = 'Aide et contact' if reglage('contact') else 'Aide'
+
 # Le dossier public des photos des plats envoyées depuis l'admin.
 PHOTOS = f'{SUPABASE}/storage/v1/object/public/plats/'
 
@@ -81,6 +84,7 @@ PAGES = {
     'mot-de-passe-oublie': ('Mot de passe oublié · PopoteMenu', 'Reçois un lien pour choisir un nouveau mot de passe.', False),
     'nouveau-mot-de-passe': ('Nouveau mot de passe · PopoteMenu', 'Choisis un nouveau mot de passe.', False),
     'prix': ('D’où viennent les prix · PopoteMenu', 'Comment les promos sont relevées chaque semaine.', True),
+    'aide': (f'{AIDE} · PopoteMenu', 'Les réponses aux questions courantes sur PopoteMenu, pour le site et pour l’app iPhone.', True),
     'mentions-legales': ('Mentions légales · PopoteMenu', 'Mentions légales de PopoteMenu.', True),
     'confidentialite': ('Politique de confidentialité · PopoteMenu', 'Comment PopoteMenu utilise tes données.', True),
     'conditions': ('Conditions d’utilisation · PopoteMenu', 'Les conditions d’utilisation de PopoteMenu.', True),
@@ -116,6 +120,7 @@ def page(titre, description, indexer, vue=None):
         '{{TITRE}}': html.escape(titre),
         '{{DESCRIPTION}}': html.escape(description),
         '{{ROBOTS}}': '' if indexer else '<meta name="robots" content="noindex">\n',
+        '{{AIDE}}': AIDE,
         '{{MODULES}}': modules('app.js', *([f'vues/{vue}.js'] if vue else [])),
     }
     texte = MODELE

@@ -21,7 +21,7 @@ function graphe(semaines) {
 }
 
 const ligne = s => `<li class="pro"><div class="pro-n"><b>Semaine du ${esc(jourMoisAbrege(s.debut))}</b>
-  <small>${[s.personnes ? gens(s.personnes) : '', euros(s.total)].filter(Boolean).join(' · ')}</small></div>${tag(moins(s.economie))}</li>`;
+  <small>${[s.personnes ? gens(s.personnes) : '', euros(s.total)].filter(Boolean).join(`${NB}· `)}</small></div>${tag(moins(s.economie))}</li>`;
 
 export function economies(el) {
   document.title = 'Mes économies · PopoteMenu';

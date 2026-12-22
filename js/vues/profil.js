@@ -8,6 +8,7 @@ import { ligneMenu } from '../pieces.js';
 import { envoyer } from '../toile.js';
 import { jourMois } from '../dates.js';
 import { inviter } from './menu.js';
+import { titreAide } from './pages.js';
 import { esc, euros, gens, pluriel, adresse, NB } from '../ui.js';
 
 /** La carte sombre : le total économisé et les six dernières semaines. */
@@ -37,6 +38,7 @@ export function profil(el) {
       ${ligneMenu('reglages', 'Réglages', { href: 'reglages' })}
       ${etat.user ? ligneMenu('profil', 'Mon compte', { href: 'compte' }) : ''}
       ${ligneMenu('info', 'D’où viennent les prix', { href: 'prix' })}
+      ${ligneMenu('aide', titreAide, { href: 'aide' })}
       ${ligneMenu('partage', 'Partager PopoteMenu', { act: 'partager' })}
       ${etat.admin ? ligneMenu('crayon', 'Administration', { href: 'admin' }) : ''}
     </nav></div></div>`;

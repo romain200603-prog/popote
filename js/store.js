@@ -218,18 +218,24 @@ export async function chargerCompte() {
   const id = etat.user?.id;
   if (!id) return;
   const [p, a, f, e] = await Promise.all([
-    supa.from('profils').select('prenom, personnes, exclusions').eq('id', id).maybeSingle(),
+    supa.from('profils').select('prenom, personnes, exclusions, created_at, updated_at').eq('id', id).maybeSingle(),
     supa.from('admins').select('user_id').eq('user_id', id).maybeSingle(),
     supa.from('favoris').select('recette_id, recette, created_at').order('created_at', { ascending: false }),
     supa.from('listes').select('semaine_id, personnes, total, economie, terminee_le, semaines(debut, fin)').not('terminee_le', 'is', null).order('semaine_id'),
   ]);
   if (etat.user?.id !== id) return; // déconnexion pendant la lecture
   // Sans réseau, ce qu'on savait du compte reste affiché.
+  const { created_at: cree, updated_at: modifie, ...profil } = p.data || {};
   if (!p.error || !etat.profil) {
-    etat.profil = p.data || { prenom: etat.user.user_metadata?.prenom || null, personnes: prefs.personnes, exclusions: prefs.exclusions };
+    etat.profil = p.data ? profil : { prenom: etat.user.user_metadata?.prenom || null, personnes: prefs.personnes, exclusions: prefs.exclusions };
     etat.profil.exclusions ||= [];
   }
-  if (p.data) regler({ personnes: p.data.personnes || 4, exclusions: etat.profil.exclusions });
+  if (cree && cree === modifie && (prefs.personnes !== profil.personnes || prefs.exclusions.length)) {
+    // Compte jamais réglé : ce que la personne a choisi avant de le créer y part, au lieu d'être remplacé par les valeurs de départ.
+    await sauverProfil({ personnes: prefs.personnes, exclusions: [...prefs.exclusions] }).catch(err => console.warn('Réglages pas encore sur le compte', err));
+  } else if (p.data) {
+    regler({ personnes: profil.personnes || 4, exclusions: etat.profil.exclusions });
+  }
   if (!a.error) etat.admin = !!a.data;
   if (!f.error) etat.favoris = new Map(f.data.map(x => [x.recette_id, x.recette]));
   if (!e.error) etat.economies = e.data;

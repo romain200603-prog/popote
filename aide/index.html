@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: https://nxzrwxvvkpcciofojymg.supabase.co/storage/v1/object/public/plats/; font-src 'self'; connect-src 'self' https://nxzrwxvvkpcciofojymg.supabase.co wss://nxzrwxvvkpcciofojymg.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<base href="/popote/">
+<title>Aide et contact · PopoteMenu</title>
+<meta name="description" content="Les réponses aux questions courantes sur PopoteMenu, pour le site et pour l’app iPhone.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="PopoteMenu">
+<meta property="og:title" content="Aide et contact · PopoteMenu">
+<meta property="og:description" content="Les réponses aux questions courantes sur PopoteMenu, pour le site et pour l’app iPhone.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a15" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/polices/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="modulepreload" href="js/supa.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/icones.js">
+<link rel="modulepreload" href="js/dates.js">
+<link rel="modulepreload" href="js/nav.js">
+<link rel="modulepreload" href="js/bandeau.js">
+<link rel="modulepreload" href="js/feuille.js">
+<link rel="modulepreload" href="js/magasin.js">
+<link rel="modulepreload" href="js/historique.js">
+<link rel="modulepreload" href="js/signaler.js">
+<link rel="modulepreload" href="js/minuteurs.js">
+<link rel="modulepreload" href="js/externe/supabase.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/calc.js">
+<link rel="modulepreload" href="js/prefs.js">
+<link rel="modulepreload" href="js/mots.js">
+<link rel="modulepreload" href="js/courses.js">
+<link rel="modulepreload" href="js/restes.js">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="saut" href="#vue">Aller au contenu</a>
+<header class="haut">
+  <div class="w">
+    <a class="logo" href="./" aria-label="PopoteMenu, accueil"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.2V5A1.5 1.5 0 0 1 5 3.5h7.2a1.5 1.5 0 0 1 1.06.44l7.3 7.3a1.5 1.5 0 0 1 0 2.12l-7.2 7.2a1.5 1.5 0 0 1-2.12 0l-7.3-7.3a1.5 1.5 0 0 1-.44-1.06z" fill="#ffd338"/><circle cx="8" cy="8" r="1.6" fill="#10231b"/></svg>PopoteMenu</a>
+    <nav class="nav-haut" aria-label="Rubriques">
+      <a href="./" data-nav="menu">Menu</a>
+      <a href="liste" data-nav="liste">Courses<span class="pastille" data-reste hidden></span></a>
+      <a href="promos" data-nav="promos">Promos</a>
+      <a href="profil" data-nav="profil">Profil</a>
+      <a href="admin" data-nav="admin" data-admin hidden>Admin</a>
+    </nav>
+    <a class="compte-lien" id="lien-compte" href="connexion" data-nav="compte">Connexion</a>
+  </div>
+</header>
+<main id="vue" tabindex="-1">
+  <noscript><div class="w page"><p class="sub">PopoteMenu a besoin de JavaScript pour afficher le menu de la semaine. Active-le dans les réglages de ton navigateur.</p></div></noscript>
+  <div class="w page" role="status"><div class="col creux"><span class="lu">Chargement…</span><i></i><i></i><i></i><i></i><i></i></div></div>
+</main>
+<footer class="bas">
+  <div class="w">
+    <a class="logo" href="./">PopoteMenu</a>
+    <p>Le menu de la semaine selon les promos. PopoteMenu est un service indépendant, sans lien avec les enseignes citées. Les prix sont relevés à la main : vérifie-les en magasin.</p>
+    <nav aria-label="Informations">
+      <a href="aide">Aide et contact</a>
+      <a href="prix">D’où viennent les prix</a>
+      <a href="mentions-legales">Mentions légales</a>
+      <a href="confidentialite">Confidentialité</a>
+      <a href="conditions">Conditions d’utilisation</a>
+    </nav>
+  </div>
+</footer>
+<nav class="onglets" aria-label="Rubriques">
+  <a href="./" data-nav="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></svg><span>Menu</span></a>
+  <a href="liste" data-nav="liste"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg><span>Courses</span><span class="pastille" data-reste hidden></span></a>
+  <a href="promos" data-nav="promos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Promos</span></a>
+  <a href="profil" data-nav="profil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>Profil</span></a>
+</nav>
+<div id="annulation" role="status" hidden></div>
+<a id="minuteur" class="mini" href="./" hidden></a>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialogue" aria-label="Confirmation"></dialog>
+</body>
+</html>

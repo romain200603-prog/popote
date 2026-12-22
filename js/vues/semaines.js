@@ -18,7 +18,7 @@ function carte(l) {
   // Les dîners d'abord : une semaine avec ses midis a plus de repas que de places.
   const plats = [...l.plats.filter(p => !p.midi), ...l.plats.filter(p => p.midi)].slice(0, VIGNETTES);
   const t = l.terminee;
-  const cout = t ? [euros(t.total), t.articles ? pluriel(t.articles, 'article') : ''].filter(Boolean).join(' · ') : 'Courses non terminées';
+  const cout = t ? [euros(t.total), t.articles ? pluriel(t.articles, 'article') : ''].filter(Boolean).join(`${NB}· `) : 'Courses non terminées';
   const dedans = `<div class="entre-b"><div><p class="caps">${esc(quand(l.debut))}</p><h2>${esc(cap(periodeLongue(l.debut, l.fin)))}</h2></div>
       ${t?.economie > 0.005 ? `<span class="tag"><span class="lu">Économie${NB}: </span>${moins(t.economie)}</span>` : ''}</div>
     ${plats.length ? `<div class="sem-v" role="img" aria-label="${esc(l.plats.map(p => p.nom).join(', '))}">${plats.map(p => imagePlat(p)).join('')}</div>` : ''}

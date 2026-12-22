@@ -58,8 +58,9 @@ Dans le tableau de bord Supabase du projet Popote :
 1. **Authentication → URL Configuration**
    - Site URL : `https://romain200603-prog.github.io/popote/`
    - Redirect URLs : `https://romain200603-prog.github.io/popote/**` et `http://localhost:3000/**`
-2. **Authentication → Emails** : colle les textes en français de `supabase/emails.md`.
-3. **Authentication → Emails → SMTP Settings** : branche un service d'envoi (Brevo, Resend…) avant d'ouvrir le site au public. Sans ça, Supabase n'envoie les e-mails de confirmation qu'aux membres de ton équipe Supabase, et seulement quelques-uns par heure.
+2. **Authentication → Emails → SMTP Settings** : branche un service d'envoi avant d'ouvrir le site au public. Sans ça, Supabase n'envoie les e-mails de confirmation qu'aux membres de ton équipe Supabase, et seulement deux par heure.
+   Une adresse Gmail dédiée suffit pour commencer : cette adresse comme expéditeur (*Sender email*) et comme utilisateur (*Username*), `PopoteMenu` comme nom, `smtp.gmail.com` comme serveur, `465` comme port, et pour mot de passe un [mot de passe d'application](https://myaccount.google.com/apppasswords) Google (il faut d'abord activer la validation en deux étapes). Gmail s'arrête à 500 e-mails par jour ; Supabase commence à 30 par heure, à relever dans **Authentication → Rate Limits**. Au-delà, prends un service comme Brevo ou Resend.
+3. **Authentication → Emails → Templates** : colle les textes en français de `supabase/emails.md`. L'offre gratuite ne laisse les modifier qu'une fois l'envoi branché.
 4. **Te donner l'accès admin** : crée ton compte sur le site, puis dans **SQL Editor** :
 
    ```sql
@@ -86,7 +87,7 @@ Tu peux aussi demander à Claude de préparer la semaine en JSON à partir de to
 
 ## Avant d'ouvrir au public
 
-- Mets ton adresse de contact dans `js/config.js` (`contact`) et vérifie le nom de l'éditeur (`editeur`).
+- Vérifie le nom de l'éditeur dans `js/config.js` (`editeur`). L'adresse de contact y est déjà (`contact`) : elle s'affiche sur la page **Aide et contact** (`/aide/`), celle que demande l'App Store pour l'assistance, et dans les pages légales.
 - Fais relire les mentions légales, la politique de confidentialité et les conditions d'utilisation.
 - Branche un service d'envoi d'e-mails (voir plus haut).
 - Dépublie ou supprime la semaine d'exemple depuis l'espace admin.

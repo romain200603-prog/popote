@@ -1,7 +1,8 @@
-// Pages de texte : d'où viennent les prix, mentions légales, confidentialité, conditions, page introuvable.
+// Pages de texte : d'où viennent les prix, aide et contact, mentions légales, confidentialité, conditions, page introuvable.
 import { etat } from '../store.js';
 import { CONFIG } from '../config.js';
 import { esc, jourLong, periode, vide } from '../ui.js';
+import { icone } from '../icones.js';
 
 // Dernière mise à jour de chaque texte
 const MAJ = { mentions: '22 décembre 2026', confidentialite: '22 décembre 2026', conditions: '19 décembre 2026' };
@@ -35,6 +36,48 @@ export function prix(el) {
       <li><h2>Une erreur, un retrait ?</h2><p>Écris à ${contact()} : le contenu concerné est corrigé ou retiré.</p></li>
     </ul>
   </div>`;
+}
+
+// ---------------------------------------------------------------- Aide et contact
+// L'adresse de cette page est aussi celle de l'assistance dans l'App Store, et l'app y mène.
+// Chaque réponse vaut pour le site et pour l'app iPhone.
+const AIDE = [
+  ['Quand arrive le nouveau menu ?',
+    'Le jeudi, avec les nouvelles promos. Il s’affiche tout seul, sur le site comme dans l’app iPhone : tu n’as rien à mettre à jour. Si tu es en train de cuisiner ou de faire tes courses, il attend que tu aies fini.'],
+  ['Le prix n’est pas le même en magasin',
+    'Dis-le depuis ta liste : touche « ⋯ » à côté de l’article, puis « Prix différent ». Dans l’app iPhone, garde le doigt sur l’article. Le prix est vérifié, puis corrigé pour tout le monde. Voir aussi <a class="lien" href="prix">d’où viennent les prix</a>.'],
+  ['Changer un dîner, ou sauter un soir',
+    'En haut du menu, touche « Organiser » : tu déplaces les dîners d’un soir à l’autre, tu remplaces celui qui ne te plaît pas, tu sautes un soir. Ta liste de courses suit toute seule.'],
+  ['Régler le nombre de personnes, les midis ou le budget',
+    'Dans « Profil », puis « Réglages ». Le menu, les quantités et la liste s’adaptent tout de suite.'],
+  ['Je ne mange pas de tout',
+    'Dans les réglages, coche ce que tu ne manges pas (porc, bœuf, volaille, poisson) : les plats concernés sont signalés, et tu peux les remplacer. En cas d’allergie, vérifie toujours la composition sur les emballages.'],
+  ['Faut-il un compte ?',
+    'Non. Sans compte, ta liste et tes réglages restent sur ton appareil. Avec un compte, gratuit, tu retrouves ta liste et tes favoris sur tous tes appareils et tu suis ce que tu économises.'],
+  ['L’e-mail de confirmation n’arrive pas',
+    'Regarde d’abord dans les courriers indésirables. Sinon, essaie de te connecter avec ton adresse et ton mot de passe : un bouton te propose de le renvoyer.'],
+  ['J’ai oublié mon mot de passe',
+    'Demande un lien pour en choisir un nouveau, depuis la page <a class="lien" href="mot-de-passe-oublie">mot de passe oublié</a>. Il arrive par e-mail.'],
+  ['Faire ses courses sans réseau',
+    'Ouvre PopoteMenu une fois avant de partir : le menu et ta liste restent ensuite disponibles dans le magasin. Avec un compte, ce que tu coches est enregistré dès que le réseau revient.'],
+  ['Les rappels n’arrivent pas sur l’iPhone',
+    'Dans l’app, ouvre « Profil », puis « Rappels », et choisis ceux que tu veux. S’ils restent muets, ouvre les réglages de l’iPhone, puis « Notifications », « PopoteMenu », et autorise les notifications.'],
+  ['Supprimer mon compte',
+    'Sur le site : « Mon compte », tout en bas. Dans l’app iPhone : « Profil », « Réglages », puis « Supprimer mon compte ». Ton compte, tes listes et tes favoris sont effacés aussitôt, sans retour possible.'],
+];
+
+/** Sans adresse à donner, la page aide sans proposer d'écrire. */
+export const titreAide = CONFIG.contact ? 'Aide et contact' : 'Aide';
+
+export function aide(el) {
+  document.title = `${titreAide} · PopoteMenu`;
+  el.innerHTML = `<div class="w page"><div class="col pile-26">
+    <header class="tete"><h1 tabindex="-1">${titreAide}</h1>
+      <p class="sub">Les questions les plus courantes, pour le site et pour l’app iPhone.</p></header>
+    <div class="aide">${AIDE.map(([question, reponse]) => `<details><summary><h2>${question}</h2>${icone('chevron', 18)}</summary><p>${reponse}</p></details>`).join('')}</div>
+    ${CONFIG.contact ? `<section class="boite nuit"><h2>Nous écrire</h2>
+      <p>Une question, une erreur, une idée ? Écris à ${contact()}.</p></section>` : ''}
+  </div></div>`;
 }
 
 // ---------------------------------------------------------------- Mentions légales
