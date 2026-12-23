@@ -39,21 +39,21 @@ Contenu (Message body) :
     </style>
   </head>
   <body class="fond" style="margin:0;padding:0;background:#f2f4ef">
-    <div style="display:none;max-height:0;overflow:hidden">Confirme ton adresse pour activer ton compte.</div>
     <table role="presentation" class="fond" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f4ef">
       <tr>
         <td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">
           <table role="presentation" class="carte" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background:#ffffff;border-radius:22px">
             <tr><td align="left" style="padding:28px">
-              <img src="https://romain200603-prog.github.io/popote/img/icone-192.png" width="56" height="56" alt="PopoteMenu" style="display:block;border:0;border-radius:13px">
+              <p class="titre" style="margin:0;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-0.3px;color:#10231b">PopoteMenu</p>
               <h1 class="titre" style="margin:22px 0 10px;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.4px;color:#10231b">Plus qu’une étape</h1>
-              <p class="gris" style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#55625a">Confirme que cette adresse est bien la tienne&nbsp;: ton compte sera activé, et ta liste te suivra sur tous tes appareils.</p>
+              <p class="gris" style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#55625a">Confirme que cette adresse est bien la tienne pour activer ton compte.</p>
               <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 24px;border-radius:14px;background:#ffd338;font-size:16px;line-height:20px;font-weight:700;color:#10231b;text-decoration:none">Confirmer mon adresse</a>
               <p class="gris" style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#55625a">Tu utilises l’app iPhone&nbsp;? Reviens-y ensuite et connecte-toi.</p>
+              <p class="gris" style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#55625a">Le bouton ne marche pas&nbsp;? Copie cette adresse dans ton navigateur&nbsp;:<br><span style="font-size:12px;word-break:break-all">{{ .ConfirmationURL }}</span></p>
               <p class="gris filet" style="margin:28px 0 0;padding:18px 0 0;border-top:1px solid #e2e6de;font-size:14px;line-height:1.5;color:#55625a">Tu n’as pas créé de compte sur PopoteMenu&nbsp;? Ignore ce message, rien ne sera activé.</p>
             </td></tr>
           </table>
-          <p class="gris" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#55625a">PopoteMenu, le menu de la semaine selon les promos<br><a href="https://romain200603-prog.github.io/popote/aide/" style="color:#55625a">Besoin d’aide&nbsp;?</a></p>
+          <p class="gris" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#55625a">Une question&nbsp;? Réponds à ce message.</p>
         </td>
       </tr>
     </table>
@@ -93,20 +93,20 @@ Contenu (Message body) :
     </style>
   </head>
   <body class="fond" style="margin:0;padding:0;background:#f2f4ef">
-    <div style="display:none;max-height:0;overflow:hidden">Le lien ne marche qu’une seule fois.</div>
     <table role="presentation" class="fond" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f4ef">
       <tr>
         <td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">
           <table role="presentation" class="carte" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background:#ffffff;border-radius:22px">
             <tr><td align="left" style="padding:28px">
-              <img src="https://romain200603-prog.github.io/popote/img/icone-192.png" width="56" height="56" alt="PopoteMenu" style="display:block;border:0;border-radius:13px">
+              <p class="titre" style="margin:0;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-0.3px;color:#10231b">PopoteMenu</p>
               <h1 class="titre" style="margin:22px 0 10px;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.4px;color:#10231b">Choisis un nouveau mot de passe</h1>
               <p class="gris" style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#55625a">Tu as demandé à changer le mot de passe de ton compte PopoteMenu. Ce lien ne marche qu’une seule fois.</p>
               <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 24px;border-radius:14px;background:#ffd338;font-size:16px;line-height:20px;font-weight:700;color:#10231b;text-decoration:none">Choisir mon mot de passe</a>
+              <p class="gris" style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#55625a">Le bouton ne marche pas&nbsp;? Copie cette adresse dans ton navigateur&nbsp;:<br><span style="font-size:12px;word-break:break-all">{{ .ConfirmationURL }}</span></p>
               <p class="gris filet" style="margin:28px 0 0;padding:18px 0 0;border-top:1px solid #e2e6de;font-size:14px;line-height:1.5;color:#55625a">Ce n’est pas toi&nbsp;? Ignore ce message, ton mot de passe ne change pas.</p>
             </td></tr>
           </table>
-          <p class="gris" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#55625a">PopoteMenu, le menu de la semaine selon les promos<br><a href="https://romain200603-prog.github.io/popote/aide/" style="color:#55625a">Besoin d’aide&nbsp;?</a></p>
+          <p class="gris" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#55625a">Une question&nbsp;? Réponds à ce message.</p>
         </td>
       </tr>
     </table>
@@ -146,20 +146,20 @@ Contenu (Message body) :
     </style>
   </head>
   <body class="fond" style="margin:0;padding:0;background:#f2f4ef">
-    <div style="display:none;max-height:0;overflow:hidden">Ton compte va changer d’adresse.</div>
     <table role="presentation" class="fond" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f4ef">
       <tr>
         <td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">
           <table role="presentation" class="carte" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background:#ffffff;border-radius:22px">
             <tr><td align="left" style="padding:28px">
-              <img src="https://romain200603-prog.github.io/popote/img/icone-192.png" width="56" height="56" alt="PopoteMenu" style="display:block;border:0;border-radius:13px">
+              <p class="titre" style="margin:0;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-0.3px;color:#10231b">PopoteMenu</p>
               <h1 class="titre" style="margin:22px 0 10px;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.4px;color:#10231b">Confirme ta nouvelle adresse</h1>
               <p class="gris" style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#55625a">Ton compte PopoteMenu va utiliser l’adresse {{ .NewEmail }}.</p>
               <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 24px;border-radius:14px;background:#ffd338;font-size:16px;line-height:20px;font-weight:700;color:#10231b;text-decoration:none">Confirmer cette adresse</a>
+              <p class="gris" style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#55625a">Le bouton ne marche pas&nbsp;? Copie cette adresse dans ton navigateur&nbsp;:<br><span style="font-size:12px;word-break:break-all">{{ .ConfirmationURL }}</span></p>
               <p class="gris filet" style="margin:28px 0 0;padding:18px 0 0;border-top:1px solid #e2e6de;font-size:14px;line-height:1.5;color:#55625a">Ce n’est pas toi&nbsp;? Ignore ce message et change ton mot de passe.</p>
             </td></tr>
           </table>
-          <p class="gris" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#55625a">PopoteMenu, le menu de la semaine selon les promos<br><a href="https://romain200603-prog.github.io/popote/aide/" style="color:#55625a">Besoin d’aide&nbsp;?</a></p>
+          <p class="gris" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#55625a">Une question&nbsp;? Réponds à ce message.</p>
         </td>
       </tr>
     </table>
