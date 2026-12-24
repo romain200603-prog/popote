@@ -27,9 +27,9 @@ export function prix(el) {
   const validite = s ? `Les promos de cette semaine sont valables ${esc(periode(s.debut, s.fin))}, dans les magasins ${esc(c.enseigne || 'Lidl')} de ${esc(c.zone || 'France métropolitaine')}. ` : '';
   el.innerHTML = `<div class="w page">
     <div class="tete"><h1 tabindex="-1">D’où viennent les prix</h1>
-    <p class="sub">Chaque semaine, les promos sont relevées à la main, puis transformées en menu. Cinq règles encadrent ce relevé.</p></div>
+    <p class="sub">Chaque semaine, les promos sont relevées une par une, puis transformées en menu. Cinq règles encadrent ce relevé.</p></div>
     <ul class="regles">
-      <li><h2>Relevés en magasin</h2><p>Les prix viennent du prospectus papier et des étiquettes en magasin, jamais du site ni de l’appli de l’enseigne. ${releve}</p></li>
+      <li><h2>Relevés sur le prospectus</h2><p>Les prix viennent du prospectus de la semaine et des étiquettes en magasin. ${releve}</p></li>
       <li><h2>Seulement les faits</h2><p>Le produit, son format, son prix et ses dates, rédigés par PopoteMenu. Aucune photo, page ni texte du prospectus n’est repris.</p></li>
       <li><h2>Datés, à vérifier</h2><p>${validite}Un prix ou un stock peut changer : vérifie en magasin. Tu vois un autre prix ? Dans ta liste, touche « ⋯ » à côté de l’article, puis « Prix différent » : il sera vérifié, puis corrigé pour tout le monde.</p></li>
       <li><h2>Un service indépendant</h2><p>PopoteMenu n’a aucun lien avec les enseignes citées. Leur nom sert seulement à dire où les offres sont valables.</p></li>
@@ -107,7 +107,7 @@ export function mentions(el) {
     <p><b>Site</b> : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
     <p><b>Comptes et données</b> : Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513. Les serveurs sont situés à Paris (Amazon Web Services).</p>
     <h2>Prix et enseignes</h2>
-    <p>PopoteMenu est un service indépendant, sans lien avec les enseignes citées. Les prix sont relevés à la main et donnés à titre indicatif : voir <a class="lien" href="prix">d’où viennent les prix</a>. Les noms et marques des enseignes appartiennent à leurs propriétaires.</p>
+    <p>PopoteMenu est un service indépendant, sans lien avec les enseignes citées. Les prix sont relevés un par un et donnés à titre indicatif : voir <a class="lien" href="prix">d’où viennent les prix</a>. Les noms et marques des enseignes appartiennent à leurs propriétaires.</p>
     <h2>Propriété intellectuelle</h2>
     <p>Le nom PopoteMenu, les textes, les recettes, les illustrations et le code du site sont protégés. Leur reproduction sans accord de l’éditeur n’est pas autorisée. Les photos, les icônes et la police des titres appartiennent à leurs auteurs.</p>
     <h2>Crédits</h2>
@@ -167,7 +167,7 @@ export function conditions(el) {
     <h2>Le service</h2>
     <p>PopoteMenu propose chaque semaine des menus construits à partir des promotions d’un supermarché, avec les recettes et la liste de courses. Le service est gratuit.</p>
     <h2>Les prix</h2>
-    <p>Les prix et promotions sont relevés à la main et donnés à titre indicatif. Ils peuvent changer, et un produit peut manquer en magasin. Vérifie toujours le prix en magasin : PopoteMenu ne peut pas être tenu responsable d’un écart de prix ou d’une rupture de stock.</p>
+    <p>Les prix et promotions sont relevés un par un et donnés à titre indicatif. Ils peuvent changer, et un produit peut manquer en magasin. Vérifie toujours le prix en magasin : PopoteMenu ne peut pas être tenu responsable d’un écart de prix ou d’une rupture de stock.</p>
     <h2>Les enseignes</h2>
     <p>PopoteMenu est indépendant et n’a aucun lien avec les enseignes citées. Leurs noms et marques appartiennent à leurs propriétaires.</p>
     <h2>Les recettes</h2>

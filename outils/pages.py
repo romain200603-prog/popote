@@ -71,7 +71,7 @@ PAGES = {
     'restes': ('Ce qu’il te restera · PopoteMenu', 'Les paquets pas finis de la semaine, et des idées pour les finir.', False),
     'rayons': ('Ordre des rayons · PopoteMenu', 'Range les rayons comme dans ton magasin.', False),
     'promos': ('Les promos de la semaine · PopoteMenu',
-               'Les promos de la semaine relevées en magasin, avec leur prix au kilo, et les dîners où elles servent.', True),
+               'Les promos de la semaine, avec leur prix au kilo, et les dîners où elles servent.', True),
     'profil': ('Mon profil · PopoteMenu', 'Tes économies, tes semaines, tes favoris et tes réglages.', False),
     'reglages': ('Réglages · PopoteMenu', 'Ton menu sur mesure : personnes, dîners, midis, budget, régimes.', False),
     'economies': ('Mes économies · PopoteMenu', 'Ce que tu as économisé grâce aux promos, semaine après semaine.', False),

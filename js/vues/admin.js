@@ -14,7 +14,7 @@ import { CONFIG } from '../config.js';
 const IMAGES = ['assiette', 'bolo', 'carbonara', 'curry', 'hachis', 'omelette', 'penne', 'penne-tomate', 'poulet', 'quiche', 'riz', 'salade-riz', 'tortilla', 'veloute'];
 const TEINTES = { '#FFE1D6': 'Saumon', '#FBE7C6': 'Abricot', '#F1E7C8': 'Blé', '#E2EFD9': 'Vert', '#DCEBEA': 'Menthe', '#E6E1F5': 'Lavande', '#F2F4EF': 'Gris' };
 const TAGS = { porc: 'Porc', boeuf: 'Bœuf', volaille: 'Volaille', poisson: 'Poisson' };
-const SOURCE = 'Prospectus papier et relevé en magasin';
+const SOURCE = 'Prospectus et étiquettes en magasin';
 
 // Photos des plats : dossier public « plats » de Supabase, où seuls les admins peuvent écrire.
 // Le site et l'app iPhone montrent la photo à la place de l'illustration.

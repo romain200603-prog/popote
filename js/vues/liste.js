@@ -92,7 +92,7 @@ function rayons(T) {
       ${restes ? ligneMenu('feuille', 'Ce qu’il te restera', { href: 'restes', valeur: pluriel(restes, 'paquet') }) : ''}
       ${ligneMenu('rayons', 'Ordre des rayons', { href: 'rayons', detail: 'Comme dans ton magasin' })}</nav>
     ${placard()}${fin()}
-    <p class="note petite mt20">Prix relevés en magasin, valables ${esc(periode(debut, fini))}. Ils peuvent varier selon ton magasin${NB}: vérifie-les sur place.</p>`;
+    <p class="note petite mt20">Prix du prospectus, valables ${esc(periode(debut, fini))}. Ils peuvent varier selon ton magasin${NB}: vérifie-les sur place.</p>`;
 }
 
 export function liste(el, ctx) {
