@@ -282,15 +282,16 @@ button.lien { min-height: 44px }
 
 /* Avec les midis : une colonne par jour */
 .grille { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px }
-.grille > div { flex: 1 1 0; min-width: 54px; display: grid; grid-template-rows: 26px 54px 54px; justify-items: center; align-items: center; border-radius: 18px; padding: 4px 0 }
-.grille > .cote { flex: 0 0 44px; min-width: 44px; justify-items: start }
+.grille > div { flex: 1 1 0; min-width: 40px; display: grid; grid-template-rows: 26px 54px 54px; justify-items: center; align-items: center; border-radius: 18px; padding: 4px 0 }
+.grille > .cote { flex: 0 0 34px; min-width: 0; justify-items: start }
 .grille .jour { font-size: 12px; font-weight: 500; color: var(--mut) }
 .grille .auj { background: var(--surf) }
 .grille .auj .jour { color: var(--ink); font-weight: 700 }
-.grille .case { position: relative; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 17px }
+.grille .case { position: relative; display: grid; place-items: center; width: min(50px, 100%); aspect-ratio: 1; border-radius: 17px }
+.grille .case .ph, .grille .case.sans i { width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 13px }
 .grille .case.prochain { box-shadow: inset 0 0 0 2px var(--ink) }
 .grille .case.cuisine .ph { opacity: .55 }
-.grille .case.sans i { width: 42px; height: 42px; border-radius: 13px; border: 1.5px dashed color-mix(in srgb, var(--mut) 55%, transparent) }
+.grille .case.sans i { border: 1.5px dashed color-mix(in srgb, var(--mut) 55%, transparent) }
 .grille .fait { right: 0; bottom: 0 }
 
 /* Le prochain repas, en grand */
@@ -762,7 +763,10 @@ h2.cui-g { margin-top: 14px }
 .pro-n { flex: 1; display: grid; gap: 1px; line-height: 1.35 }
 .pro-n > span { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px }
 .pro-n small { font-size: 14px; color: var(--mut) }
-.pro-n small .vert { white-space: nowrap }
+/* Des morceaux séparés d'un point, qui disparaît en début de ligne */
+.morceaux { display: flex; flex-wrap: wrap; overflow: hidden }
+.morceaux > * { margin: 0 .9em 0 -.9em }
+.morceaux > *::before { content: '·'; display: inline-block; width: .9em; text-align: center; font-weight: 400; color: var(--mut) }
 .pro-n .vert, .pro-n .saison { font-weight: 600 }
 .pro-n .saison { font-size: 13px; color: var(--grn); font-weight: 600; display: inline-flex; align-items: center; gap: 3px }
 .pro-p { display: grid; justify-items: end; gap: 2px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; flex: none }

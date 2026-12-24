@@ -36,9 +36,9 @@ export const jourNumero = s => fmtDate(s, { weekday: 'short', day: 'numeric' });
 export const jourMois = s => fmtDate(s, { day: 'numeric', month: 'long' }).replace(' ', NB);
 /** « 19 déc. » */
 export const jourMoisAbrege = s => fmtDate(s, { day: 'numeric', month: 'short' }).replace(' ', NB);
-/** « du 17 au 23 déc. » */
+/** « du 17 au 23 déc. », « du 28 déc. au 3 janv. » : la ligne ne se coupe qu'avant « au ». */
 export const periodeCourte = (debut, fin) =>
-  `du ${debut.slice(0, 7) === fin.slice(0, 7) ? fmtDate(debut, { day: 'numeric' }) : jourMoisAbrege(debut)} au ${jourMoisAbrege(fin)}`;
+  `du${NB}${debut.slice(0, 7) === fin.slice(0, 7) ? fmtDate(debut, { day: 'numeric' }) : jourMoisAbrege(debut)} au${NB}${jourMoisAbrege(fin)}`;
 /** « du 17 au 23 décembre », « du 26 nov. au 2 déc. » */
 export const periodeLongue = (debut, fin) => (debut.slice(0, 7) === fin.slice(0, 7)
   ? `du ${fmtDate(debut, { day: 'numeric' })} au ${jourMois(fin)}`

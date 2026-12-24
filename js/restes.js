@@ -69,6 +69,8 @@ export function restes(lignes, besoins) {
   }).filter(r => r.part > 0.05 + 1e-9).sort((x, y) => (Math.abs(x.part - y.part) > 0.001 ? y.part - x.part : x.rang - y.rang));
 }
 
+/** Ce qui se prend aux fruits et légumes : une sauce tomate n'est pas une tomate, ni des pommes noisettes des pommes. */
+const FRAICHEUR = new Set(['oignon', 'carotte', 'pommes de terre', 'poireau', 'champignon', 'courgette', 'tomate', 'chou-fleur', 'brocoli', 'pommes']);
 // [titre, minutes, ce qu'il faut, ce qu'on y ajoute s'il en reste] ; un produit : [mot, minimum en g, cl ou pièces, texte]
 const IDEES = [
   ['Omelette aux oignons', 15, [['oeuf', 4], ['oignon', 150, '2 oignons']], []],
@@ -100,6 +102,7 @@ export function idees(R) {
     const nom = simplifier(r.a.nom);
     // « Pommes de terre » n'est pas une pomme.
     if (mot === 'pommes' && nom.includes('pommes de terre')) return false;
+    if (FRAICHEUR.has(mot) && r.a.rayon !== 'Fruits & légumes') return false;
     return nom.includes(mot) && (r.reste || 0) >= minimum - 0.01;
   });
   const finis = new Set();

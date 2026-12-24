@@ -35,8 +35,11 @@ export const ajouterJours = (s, n) => { const d = dateLocale(s); d.setDate(d.get
 export const fmtDate = (s, o) => new Intl.DateTimeFormat('fr-FR', o).format(dateLocale(s));
 export const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 export const jourLong = s => cap(fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' }));
-export const periode = (debut, fin) =>
-  `du ${fmtDate(debut, { weekday: 'long', day: 'numeric' })} au ${fmtDate(fin, { weekday: 'long', day: 'numeric', month: 'long' })}`;
+/** « du jeudi 17 au mercredi 23 décembre », « du lundi 28 décembre au dimanche 3 janvier » */
+export const periode = (debut, fin) => {
+  const memeMois = debut.slice(0, 7) === fin.slice(0, 7);
+  return `du ${fmtDate(debut, { weekday: 'long', day: 'numeric', ...(memeMois ? {} : { month: 'long' }) })} au ${fmtDate(fin, { weekday: 'long', day: 'numeric', month: 'long' })}`;
+};
 export const gens = n => `${n}${NB}${n > 1 ? 'personnes' : 'personne'}`;
 /** « 5 dîners ». Sans pluriel donné, un « s » s'ajoute. */
 export const pluriel = (n, un, plusieurs = `${un}s`) => `${n}${NB}${n > 1 ? plusieurs : un}`;
