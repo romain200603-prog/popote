@@ -37,7 +37,7 @@ export function texteListe() {
   const fin = normal - total > 0.005
     ? `Total${NB}: ${euros(total)} au lieu de ${euros(normal)} sans les promos.` : `Total${NB}: ${euros(total)}.`;
   return [`Liste de courses · ${enseigne()}, ${periodePartage()}\n${entete}`, ...blocs, fin,
-    `Fait avec PopoteMenu, service indépendant sans lien avec les enseignes citées. Prix relevés à la main${NB}: vérifie-les en magasin.`].join('\n\n');
+    `Fait avec PopoteMenu, service indépendant sans lien avec les enseignes citées. Prix du prospectus${NB}: vérifie-les en magasin.`].join('\n\n');
 }
 
 /** Ce que dit l'image, pour qui ne la voit pas. */
@@ -112,7 +112,7 @@ export async function imageMenu() {
     x.textAlign = 'left';
     x.fillStyle = 'rgba(16, 35, 27, .55)';
     x.font = texte(8.5);
-    couper(x, 'Service indépendant, sans lien avec les enseignes citées. Prix relevés à la main.', L - 2 * M, 2)
+    couper(x, 'Service indépendant, sans lien avec les enseignes citées. Prix du prospectus.', L - 2 * M, 2)
       .forEach((l, k) => x.fillText(l, g, y + 26 + k * 10.5));
   });
   return enFichier(c, `Menu PopoteMenu ${periodePartage()}.png`);

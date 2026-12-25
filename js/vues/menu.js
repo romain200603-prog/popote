@@ -59,6 +59,7 @@ export function menu(el, ctx) {
     </div>
   </div></div>`;
 
+  surAujourdhui(el.querySelector('.grille'));
   el.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -107,6 +108,14 @@ function grille(prochain) {
   return `<nav class="grille" aria-label="Les repas de la semaine">
     <div class="cote" aria-hidden="true"><span></span><span class="caps">Midi</span><span class="caps">Soir</span></div>
     ${jours.map(j => `<div class="${j === auj ? 'auj' : ''}"><span class="jour" aria-hidden="true">${j === auj ? 'Auj.' : esc(jourAbrege(j))}</span>${case_(M.get(j), 'midi')}${case_(S.get(j), 'soir')}</div>`).join('')}</nav>`;
+}
+
+/** Quand les jours ne tiennent pas tous, la grille s'ouvre sur aujourd'hui. */
+function surAujourdhui(g) {
+  const auj = g?.querySelector('.auj');
+  if (!auj || g.scrollWidth <= g.clientWidth) return;
+  const [a, b] = [auj.getBoundingClientRect(), g.getBoundingClientRect()];
+  g.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
 }
 
 /** Le repas du moment, ou le prochain, sur toute la largeur. */

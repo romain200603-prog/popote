@@ -31,7 +31,7 @@ function ligne(a) {
   const menu = dansLeMenu(a);
   const suite = menu ? 'Dans ton menu' : estAjoute(a) ? 'Ajouté à ta liste' : '';
   return `<li class="pro"><div class="pro-n"><span>${esc(a.nom)}${deSaison(a) ? `<span class="saison">${icone('feuille', 13, { trait: 2.4 })}De saison</span>` : ''}</span>
-      <small>${a.format ? `${esc(a.format)} · ` : ''}${avant(a)}${suite ? ` · <b class="vert">${suite}</b>` : ''}</small></div>
+      <small class="morceaux">${a.format ? `<span>${esc(a.format)}</span>` : ''}<span>${avant(a)}</span>${suite ? `<b class="vert">${suite}</b>` : ''}</small></div>
     <div class="pro-p">${tag(euros(a.prix))}${u ? `<b>${euros(u.montant)} ${u.unite}</b>` : ''}</div>${menu ? '' : ajouter(a)}</li>`;
 }
 

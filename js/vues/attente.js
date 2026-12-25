@@ -17,7 +17,7 @@ import { prixAssiette } from '../magasin.js';
 /** Le temps qui reste avant le nouveau menu, et la phrase qui va avec. */
 function compte() {
   const reste = compteARebours(jourCible(etat.semaine?.fin));
-  return `<b>${esc(reste || 'Bientôt là')}</b><p>${reste ? 'Le temps de relever les nouvelles promos en magasin.' : `Le menu prend un peu de retard${NB}: il arrive dans la journée.`}</p>`;
+  return `<b>${esc(reste || 'Bientôt là')}</b><p>${reste ? 'Le temps de relever les nouvelles promos.' : `Le menu prend un peu de retard${NB}: il arrive dans la journée.`}</p>`;
 }
 
 export function attente(el) {

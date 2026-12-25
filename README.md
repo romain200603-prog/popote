@@ -74,7 +74,7 @@ Dans le tableau de bord Supabase du projet Popote :
 
 Le prospectus Lidl change le jeudi et vaut jusqu'au mercredi.
 
-1. Relève les promos dans le prospectus papier ou en magasin (jamais sur lidl.fr ni l'appli Lidl).
+1. Relève les promos dans le prospectus ou en magasin (jamais sur lidl.fr ni l'appli Lidl).
 2. Sur le site : **Admin → Nouvelle semaine**. Elle reprend la dernière semaine et la place sur celle à remplir : la semaine en cours si elle n'existe pas encore, sinon la suivante. Pour une autre, change le premier jour : le dernier jour et les plats suivent. Un plat que tu renommes devient une nouvelle recette : il ne garde ni la photo d'origine ni les cœurs de l'ancien.
 3. Mets à jour les prix et les dîners, indique la date du relevé. Le bloc **Contrôle avant publication** doit être sans erreur.
    Sur téléphone, touche un plat pour l'ouvrir : un plat « à compléter » bloque la publication. Ce que tu tapes reste sur l'appareil tant que tu n'as pas enregistré : si la page se ferme, tu retrouves tout en la rouvrant.
