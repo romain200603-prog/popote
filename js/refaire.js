@@ -8,7 +8,7 @@ import {
 import { articleDe, minuscule } from './mots.js';
 import { contenance } from './restes.js';
 import { ceJour } from './dates.js';
-import { slug, pluriel, NB } from './ui.js';
+import { slug, pluriel, enPaquets, NB } from './ui.js';
 
 /** Le plat de ce favori s'il est au menu cette semaine, refait ou non. */
 export const platDuFavori = id => contenu()?.plats.find(p => p.id === id || p.id === `favori-${id}`) || null;
@@ -87,7 +87,7 @@ export function lignesRefaire(f, soir) {
     vus.add(a.id);
     const plus = paquets(apres, a.id) - paquets(avant, a.id);
     lignes.push(plus > 0
-      ? { nom: i.nom || a.nom, detail: plus > 1 ? `${plus} × ${a.format || ''}` : a.format || '', etat: 'ajoute', prix: prix(apres, a.id) - prix(avant, a.id), baisse: enPromo(a) ? pct(a) : null }
+      ? { nom: i.nom || a.nom, detail: enPaquets(plus, a.format), etat: 'ajoute', prix: prix(apres, a.id) - prix(avant, a.id), baisse: enPromo(a) ? pct(a) : null }
       : { nom: i.nom || a.nom, detail: q, etat: 'deja' });
   }
   const rang = { ajoute: 0, deja: 1, sansPrix: 2 };

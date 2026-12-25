@@ -5,7 +5,7 @@ import { estCoche, basculerCoche, basculerCocheAjout, basculerPasTrouve, textePa
 import { ecranAllume, garderAllume } from '../eveil.js';
 import { barre, prix } from '../pieces.js';
 import { icone } from '../icones.js';
-import { ouvrirArticle, carteManque, repondreManque } from '../feuilles/article.js';
+import { ouvrirArticle, carteManque, repondreManque, formatDe } from '../feuilles/article.js';
 import { naviguer } from '../nav.js';
 import { $, esc, euros, NB } from '../ui.js';
 
@@ -20,7 +20,7 @@ function rayonsDe(T) {
     lignes: r.lignes.map(l => {
       const manque = pasTrouves.includes(l.a.id);
       return {
-        id: l.a.id, nom: l.a.nom, detail: [l.a.format, l.k > 1 ? `×${NB}${l.k}` : ''].filter(Boolean).join(' · '),
+        id: l.a.id, nom: l.a.nom, detail: formatDe(l),
         prix: l.prix, promo: l.promo, coche: !manque && estCoche(l.a.id), manque, aDecider: aDecider(l.a.id),
       };
     }),

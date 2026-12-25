@@ -7,7 +7,7 @@ const SAISONS = {
   // Légumes
   artichaut: '6-10', asperge: '3-7', aubergine: '5-9', betterave: '1-12', blette: '4-10', brocoli: '1-6 8-11', cardon: '12',
   carotte: '1-12', céleri: '1-2 5-12', chou: '1-3 9-12', 'chou de Bruxelles': '1-2 9-12', 'chou-fleur': '1-12', concombre: '5-8',
-  courge: '10-12', courgette: '5-9', crosne: '3 11', endive: '1-4 11-12', épinard: '4-12', fenouil: '2 6-11', fève: '5-8',
+  courge: '10-12', butternut: '10-12', courgette: '5-9', crosne: '3 11', endive: '1-4 11-12', épinard: '4-12', fenouil: '2 6-11', fève: '5-8',
   frisée: '2-5 9-12', 'haricot vert': '6-10', 'feuille de chêne': '6-9', laitue: '3-6 8-9 11', mâche: '1-5 12', maïs: '7-10',
   navet: '1-5 7 11-12', oignon: '1-12', panais: '1 9-12', 'petit pois': '4-7', poireau: '1-3 6-12', poivron: '6-9',
   'pomme de terre': '1-12', potiron: '1 8-12', radis: '4-10', rutabaga: '1-2 11-12', salsifis: '1-2 12', scarole: '1-2 9-12',
