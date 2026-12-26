@@ -37,6 +37,13 @@ if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co', SUPABASE, re.I):
 # Sans adresse de contact, la page d'aide ne propose pas d'écrire (js/vues/pages.js).
 AIDE = 'Aide et contact' if reglage('contact') else 'Aide'
 
+# L'app iPhone : Safari propose de l'installer ou de l'ouvrir en haut de la page, et le pied de page y mène.
+APP = reglage('appStore')
+if APP and not re.fullmatch(r'https://apps\.apple\.com/[\w./-]+/id\d+', APP):
+    raise SystemExit("appStore doit ressembler à https://apps.apple.com/fr/app/popotemenu/id1234567890")
+APP_BANDEAU = f'<meta name="apple-itunes-app" content="app-id={APP.rsplit("/id", 1)[1]}">\n' if APP else ''
+APP_LIEN = f'<a href="{APP}">L’app iPhone</a>\n      ' if APP else ''
+
 # Le dossier public des photos des plats envoyées depuis l'admin.
 PHOTOS = f'{SUPABASE}/storage/v1/object/public/plats/'
 
@@ -113,7 +120,7 @@ def modules(*departs):
     return ''.join(f'<link rel="modulepreload" href="{f.relative_to(RACINE).as_posix()}">\n' for f in vus if f.name != 'app.js')
 
 
-def page(titre, description, indexer, vue=None):
+def page(titre, description, indexer, vue=None, bandeau=True):
     remplacements = {
         '{{CSP}}': html.escape(CSP, quote=False).replace('"', '&quot;'),
         '{{BASE}}': html.escape(BASE),
@@ -121,6 +128,8 @@ def page(titre, description, indexer, vue=None):
         '{{DESCRIPTION}}': html.escape(description),
         '{{ROBOTS}}': '' if indexer else '<meta name="robots" content="noindex">\n',
         '{{AIDE}}': AIDE,
+        '{{APP_BANDEAU}}': APP_BANDEAU if bandeau else '',
+        '{{APP_LIEN}}': APP_LIEN,
         '{{MODULES}}': modules('app.js', *([f'vues/{vue}.js'] if vue else [])),
     }
     texte = MODELE
@@ -139,7 +148,7 @@ def ecrire(chemin, texte):
 
 
 for dossier, (titre, description, indexer) in PAGES.items():
-    ecrire(RACINE / dossier / 'index.html', page(titre, description, indexer, VUES.get(dossier)))
+    ecrire(RACINE / dossier / 'index.html', page(titre, description, indexer, VUES.get(dossier), bandeau=dossier != 'admin'))
 
 ecrire(RACINE / '404.html', page(*ACCUEIL, False, 'recette'))
 
