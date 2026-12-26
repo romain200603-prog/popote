@@ -43,6 +43,16 @@ export const periode = (debut, fin) => {
 export const gens = n => `${n}${NB}${n > 1 ? 'personnes' : 'personne'}`;
 /** « 5 dîners ». Sans pluriel donné, un « s » s'ajoute. */
 export const pluriel = (n, un, plusieurs = `${un}s`) => `${n}${NB}${n > 1 ? plusieurs : un}`;
+/** « 2 × 500 g ». Quand le format compte déjà : « 2 lots de 2 × 130 g », « 2 × 12 » pour des œufs, « 2 pièces ». */
+export function enPaquets(n, format) {
+  const f = format || '';
+  if (!(n > 1)) return f;
+  if (!f) return `×${NB}${n}`;
+  if (f.startsWith('×')) return `${n}${NB}${f}`;
+  const unite = f.match(/^(?:la|le) (\p{L}+)(.*)$/u);
+  if (unite) return pluriel(n, unite[1]) + unite[2];
+  return f.includes('×') ? `${n}${NB}lots de ${f}` : `${n}${NB}× ${f}`;
+}
 /** « 4 pers. » */
 export const pers = n => `${n}${NB}pers.`;
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });

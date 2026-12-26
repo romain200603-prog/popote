@@ -12,10 +12,10 @@ import { icone } from '../icones.js';
 import { jourMoisAbrege } from '../dates.js';
 import { rafraichir } from '../nav.js';
 import { ouvrirRemplacer } from './remplacer.js';
-import { $, esc, euros, arrondi, nombre, NB } from '../ui.js';
+import { $, esc, euros, arrondi, nombre, enPaquets, NB } from '../ui.js';
 
 /** « 2 × 500 g » */
-export const formatDe = l => (l.k > 1 ? `${l.k}${NB}× ${l.a.format || ''}`.trim() : l.a.format || '');
+export const formatDe = l => enPaquets(l.k, l.a.format);
 /** « 1,49 », pour un champ. */
 const decimales = x => (x == null ? '' : Number(x).toFixed(2).replace('.', ','));
 /** Un prix qu'on peut garder, au centime. Sinon, null. */

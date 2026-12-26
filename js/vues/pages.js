@@ -62,6 +62,8 @@ const AIDE = [
     'Ouvre PopoteMenu une fois avant de partir : le menu et ta liste restent ensuite disponibles dans le magasin. Avec un compte, ce que tu coches est enregistré dès que le réseau revient.'],
   ['Les rappels n’arrivent pas sur l’iPhone',
     'Dans l’app, ouvre « Profil », puis « Rappels », et choisis ceux que tu veux. S’ils restent muets, ouvre les réglages de l’iPhone, puis « Notifications », « PopoteMenu », et autorise les notifications.'],
+  ...(CONFIG.appStore ? [['Y a-t-il une app iPhone ?',
+    `Oui, gratuite, <a class="lien" href="${esc(CONFIG.appStore)}">sur l’App Store</a>. Elle ajoute au site les widgets, les rappels, Siri et la cuisson en direct sur l’écran verrouillé. Il faut un iPhone sous iOS 18 ou plus récent.`]] : []),
   ['Supprimer mon compte',
     'Sur le site : « Mon compte », tout en bas. Dans l’app iPhone : « Profil », « Réglages », puis « Supprimer mon compte ». Ton compte, tes listes et tes favoris sont effacés aussitôt, sans retour possible.'],
 ];

@@ -10,7 +10,7 @@ Il est fait de simples fichiers (HTML, CSS, JavaScript), sans installation ni é
 
 | Dossier ou fichier | Rôle |
 |---|---|
-| `js/config.js` | Les réglages : adresse de base, Supabase, e-mail de contact, éditeur |
+| `js/config.js` | Les réglages : adresse de base, Supabase, e-mail de contact, page de l'app sur l'App Store, éditeur |
 | `js/app.js` | Démarre le site : connexion, navigation entre les pages |
 | `js/vues/` | Une page par fichier : menu, recette, cuisine, organiser, liste, magasin, promos, profil, réglages, économies, admin… |
 | `js/feuilles/` | Les feuilles qui montent du bas : remplacer un dîner, corriger un prix, budget, partage, note… |

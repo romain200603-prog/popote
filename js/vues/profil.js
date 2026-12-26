@@ -1,5 +1,6 @@
 // Le profil : ses économies en un coup d'œil, et la porte vers tout le reste.
 import { etat } from '../store.js';
+import { CONFIG } from '../config.js';
 import { prefs } from '../prefs.js';
 import { enseigne } from '../magasin.js';
 import { bilan } from '../historique.js';
@@ -39,6 +40,7 @@ export function profil(el) {
       ${etat.user ? ligneMenu('profil', 'Mon compte', { href: 'compte' }) : ''}
       ${ligneMenu('info', 'D’où viennent les prix', { href: 'prix' })}
       ${ligneMenu('aide', titreAide, { href: 'aide' })}
+      ${CONFIG.appStore ? ligneMenu('telephone', 'L’app iPhone', { href: CONFIG.appStore, valeur: 'Gratuite' }) : ''}
       ${ligneMenu('partage', 'Partager PopoteMenu', { act: 'partager' })}
       ${etat.admin ? ligneMenu('crayon', 'Administration', { href: 'admin' }) : ''}
     </nav></div></div>`;

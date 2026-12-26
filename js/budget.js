@@ -41,7 +41,7 @@ function parRemplacement() {
   return {
     id: 'remplacer', symbole: 'echange', plat: p, total,
     titre: nomme ? `Remplacer ${le(mot)} par ${le(autre)}` : `Remplacer le dîner ${deQuand(p)}`,
-    detail: [nomme ? quelSoir(p) : nomCourt(r), plus].filter(Boolean).join(`${NB}· `),
+    detail: [nomme ? quelSoir(p) : nomCourt(r), plus].filter(Boolean).join(`${NB}·${NB}`),
     bouton: `Remplacer ${nomme ? le(mot) : quand(p)}`,
     faire: () => remplacer(p, r.id),
   };
@@ -57,7 +57,7 @@ function enSautant(sauf) {
   return {
     id: 'sauter', symbole: 'calendrier', total,
     titre: midi && jourDe(p) === ceJour() ? 'Sauter ce midi' : `Sauter le ${midi ? 'midi' : 'dîner'} ${deQuand(p)}`,
-    detail: `${nomCourt(p)}${NB}· reste ${compter(gardes.length - 1)}`,
+    detail: `${nomCourt(p)}${NB}·${NB}reste ${compter(gardes.length - 1)}`,
     bouton: `Sauter ${quand(p)}`,
     faire: () => basculerRetire(p),
   };

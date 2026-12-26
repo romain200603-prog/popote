@@ -10,6 +10,9 @@ export const CONFIG = {
   // E-mail de contact affiché sur le site (aide, mentions légales, retraits).
   // Après un changement ici, relancer : python3 outils/pages.py
   contact: 'popotemenu@gmail.com',
+  // La page de l'app iPhone sur l'App Store : bandeau de Safari, pied de page, profil et aide. Vide : rien ne s'affiche.
+  // Après un changement ici, relancer : python3 outils/pages.py
+  appStore: 'https://apps.apple.com/fr/app/popotemenu/id6851380141',
   // Éditeur du site, pour les mentions légales (repris de Nidalo : à confirmer).
   editeur: 'Romain Badel',
 };
