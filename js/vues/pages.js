@@ -5,7 +5,7 @@ import { esc, jourLong, periode, vide } from '../ui.js';
 import { icone } from '../icones.js';
 
 // Dernière mise à jour de chaque texte
-const MAJ = { mentions: '22 décembre 2026', confidentialite: '22 décembre 2026', conditions: '19 décembre 2026' };
+const MAJ = { mentions: '22 décembre 2026', confidentialite: '28 décembre 2026', conditions: '28 décembre 2026' };
 const contact = () => (CONFIG.contact
   ? `<a class="lien" href="mailto:${esc(CONFIG.contact)}">${esc(CONFIG.contact)}</a>`
   : '<span class="acompleter">adresse de contact à venir</span>');
@@ -133,7 +133,7 @@ export function confidentialite(el) {
     <h2>Qui est responsable</h2>
     <p>Le responsable du traitement est ${editeur()}, éditeur de PopoteMenu. Pour toute question sur tes données : ${contact()}.</p>
     <h2>Les données utilisées</h2>
-    <p><b>Sans compte</b> : ta liste de courses, ce que tu changes dans ta semaine et tes réglages restent sur ton appareil, dans la mémoire du navigateur. Rien n’est envoyé, sauf un prix que tu choisis de signaler.</p>
+    <p><b>Sans compte</b> : ta liste de courses, ce que tu changes dans ta semaine et tes réglages restent sur ton appareil, dans la mémoire du navigateur. Rien n’est envoyé, sauf un prix que tu choisis de signaler et, dans l’app iPhone, ce qu’il faut pour chercher un magasin (voir plus bas).</p>
     <p><b>Avec un compte</b>, PopoteMenu enregistre :</p>
     <ul>
       <li>ton adresse e-mail et ton mot de passe, enregistré sous une forme qui ne permet pas de le relire ;</li>
@@ -143,6 +143,7 @@ export function confidentialite(el) {
     </ul>
     <p>Tes ajouts, les prix que tu corriges, l’ordre des dîners, tes notes, ton budget et tes autres réglages restent sur ton appareil, même avec un compte.</p>
     <p><b>Dans l’app iPhone</b>, c’est pareil. Si la sauvegarde iCloud est allumée, une copie de ce qui reste sur ton iPhone est gardée dans ton propre compte iCloud, chez Apple : PopoteMenu ne peut pas la lire.</p>
+    <p><b>Quand tu cherches un magasin dans l’app iPhone</b> (version 1.1 et suivantes) : l’app demande ta position seulement si tu touches « Autour de moi », et tu peux refuser puis taper ta ville. Ta position ou ta ville est envoyée à Plans, le service de cartes d’Apple, pour trouver les magasins. Pour afficher les horaires, l’app envoie à OpenStreetMap la position du magasin que tu regardes, jamais la tienne. Comme pour toute connexion, ces services voient l’adresse IP de ton iPhone. PopoteMenu ne reçoit ni ne garde ta position ; les magasins que tu choisis restent sur ton iPhone, et dans ton iCloud si la sauvegarde est allumée.</p>
     <p><b>Quand tu signales un prix</b>, depuis le site ou l’app iPhone : seuls le produit, son prix dans PopoteMenu, le prix que tu as vu et, si tu l’indiques, ton magasin (ville ou code postal) sont envoyés. Le signalement n’est lié ni à ton compte ni à ton adresse e-mail.</p>
     <h2>Pourquoi</h2>
     <p>Ces données servent seulement à faire fonctionner ton compte : retrouver ta liste sur tous tes appareils, garder tes favoris et calculer tes économies. Leur base légale est l’exécution du service que tu demandes en créant un compte ; pour ce que tu ne manges pas, c’est ton accord, donné en cochant. Les signalements de prix servent seulement à vérifier et corriger les prix de la semaine.</p>
@@ -150,6 +151,7 @@ export function confidentialite(el) {
     <p>Tant que ton compte existe. Quand tu le supprimes, ton compte, tes préférences, tes favoris et tes listes sont effacés. Les signalements de prix sont gardés avec la semaine qu’ils concernent. Ce qui est sur ton appareil y reste jusqu’à ce que tu l’effaces.</p>
     <h2>Qui y a accès</h2>
     <p>L’éditeur de PopoteMenu, et deux prestataires qui agissent pour son compte : Supabase, qui héberge les comptes, les données et les signalements de prix à Paris, et GitHub, qui héberge les pages du site et, comme tout hébergeur, enregistre l’adresse IP des visiteurs dans ses journaux techniques.</p>
+    <p>Dans l’app iPhone, la recherche de magasins passe par Apple (Plans) et les horaires par OpenStreetMap, selon leurs propres règles de confidentialité.</p>
     <h2>Sur ton appareil</h2>
     <p>PopoteMenu ne dépose aucun cookie. Le site se sert de la mémoire du navigateur, seulement pour fonctionner. Elle contient :</p>
     <ul>
@@ -167,7 +169,7 @@ export function conditions(el) {
   page(el, 'Conditions d’utilisation', `
     <p class="note">Dernière mise à jour : ${MAJ.conditions}</p>
     <h2>Le service</h2>
-    <p>PopoteMenu propose chaque semaine des menus construits à partir des promotions d’un supermarché, avec les recettes et la liste de courses. Le service est gratuit.</p>
+    <p>PopoteMenu propose chaque semaine des menus construits à partir des promotions des supermarchés, avec les recettes et la liste de courses. Le service est gratuit.</p>
     <h2>Les prix</h2>
     <p>Les prix et promotions sont relevés un par un et donnés à titre indicatif. Ils peuvent changer, et un produit peut manquer en magasin. Vérifie toujours le prix en magasin : PopoteMenu ne peut pas être tenu responsable d’un écart de prix ou d’une rupture de stock.</p>
     <h2>Les enseignes</h2>
