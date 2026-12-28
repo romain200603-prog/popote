@@ -328,12 +328,6 @@ export function basculerJourMidi(jour) {
   regler({ joursMidis: cases.every(j => jours.includes(j)) ? null : jours });
 }
 
-/** La carte « Et le midi ? » : option éteinte, des midis à proposer, et pas déjà refusée deux fois. */
-export function midisAProposer() {
-  if (prefs.midis || etat.liste.terminee_le || X().plusTardMidis || prefs.refusMidis >= 2) return [];
-  return midisVoulus().filter(p => !etat.liste.retires.includes(p.id));
-}
-
 /** Le bouton du menu : l'option s'allume, et « Annuler » l'éteint. */
 export function ajouterMidis() {
   const { nombre, montant } = ajoutMidis();
@@ -343,12 +337,6 @@ export function ajouterMidis() {
     detail: `${pluriel(nombre, 'midi')} · ${montant > 0.005 ? `+${euros(montant)}` : 'rien de plus sur ta liste'}`,
     annuler() { regler({ midis: false }); rafraichir(); },
   });
-}
-/** La carte se range pour la semaine. Au bout de deux semaines, elle ne revient plus. */
-export function midisPlusTard() {
-  if (X().plusTardMidis) return;
-  modifierExtras({ plusTardMidis: true });
-  regler({ refusMidis: prefs.refusMidis + 1 });
 }
 
 // ---------------------------------------------------------------- Budget

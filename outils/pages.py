@@ -64,7 +64,7 @@ CSP = '; '.join([
 ])
 
 ACCUEIL = ('PopoteMenu · Le menu de la semaine selon les promos',
-           'Chaque semaine, cinq dîners construits avec les promos du supermarché : les recettes, '
+           'Chaque semaine, un menu construit avec les promos du supermarché : les recettes, '
            'le prix par personne et la liste de courses, rangée par rayon.')
 
 # dossier : (titre, description, à indexer par les moteurs de recherche)

@@ -49,7 +49,7 @@ const AIDE = [
   ['Changer un dîner, ou sauter un soir',
     'En haut du menu, touche « Organiser » : tu déplaces les dîners d’un soir à l’autre, tu remplaces celui qui ne te plaît pas, tu sautes un soir. Ta liste de courses suit toute seule.'],
   ['Régler le nombre de personnes, les midis ou le budget',
-    'Dans « Profil », puis « Réglages ». Le menu, les quantités et la liste s’adaptent tout de suite.'],
+    'Sur le menu, touche « Midis et soirs » pour avoir aussi les repas du midi. Le reste se règle dans « Profil », puis « Réglages » : le menu, les quantités et la liste s’adaptent tout de suite.'],
   ['Je ne mange pas de tout',
     'Dans les réglages, coche ce que tu ne manges pas (porc, bœuf, volaille, poisson) : les plats concernés sont signalés, et tu peux les remplacer. En cas d’allergie, vérifie toujours la composition sur les emballages.'],
   ['Faut-il un compte ?',

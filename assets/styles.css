@@ -336,16 +336,6 @@ button.lien { min-height: 44px }
 .jour-l .rond { position: relative; z-index: 1 }
 .jour-l.saute > :is(.rang-v, .rang-t), .jour-l.cuisine .rang-v .ph { opacity: .55 }
 
-/* « Et le midi ? » */
-.invite { background: var(--surf); border-radius: 24px; padding: 18px; display: grid; gap: 8px; justify-items: start }
-.invite-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 6px; width: 100% }
-.empile { display: flex }
-.empile .ph { box-shadow: 0 0 0 2px var(--surf) }
-.empile .ph + .ph { margin-left: -12px }
-.invite h2 { font-size: 22px; font-weight: 800; margin-top: 4px }
-.invite p { color: var(--mut); font-size: 15px }
-.invite-b { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px }
-
 /* Invitation à créer un compte */
 .inviter { background: var(--band); color: #fff; border-radius: 24px; padding: 20px; display: grid; gap: 10px; justify-items: start }
 .inviter h2 { font-size: 22px; font-weight: 800 }

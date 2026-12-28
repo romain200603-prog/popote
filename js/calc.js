@@ -23,7 +23,6 @@ export const EXTRAS_VIDES = {
   remplacements: {},    // dîner d'origine → recette de rechange
   ordre: [],            // dîners d'origine dans l'ordre des soirs
   ordreMidis: [],       // midis dans l'ordre des jours qui en ont un
-  plusTardMidis: false, // la carte « Et le midi ? » est rangée pour cette semaine
   retiresOffice: [],    // dîners retirés par le réglage « Dîners par semaine »
   choisisMain: [],      // dîners retirés ou remis à la main : le réglage n'y touche plus
   dinersAppliques: null, // le réglage déjà appliqué à cette semaine
@@ -277,7 +276,14 @@ export function valider(c, debut, fin) {
     if (joursMidis.has(m.jour)) erreurs.push(`« ${m.nom || 'Un midi'} » tombe le même jour qu’un autre midi : un seul midi par jour.`);
     joursMidis.add(m.jour);
   }
-  if (c.plats.length !== 5) alertes.push(`La semaine compte ${c.plats.length} dîner${c.plats.length > 1 ? 's' : ''} au lieu de 5.`);
+  // Un dîner et un midi par jour : une case vide se voit tout de suite dans le menu.
+  if (debut && fin && fin >= debut) {
+    const jours = Math.round((new Date(fin) - new Date(debut)) / 86400000) + 1;
+    const sansDiner = jours - new Set(c.plats.map(p => p.jour)).size;
+    const sansMidi = jours - joursMidis.size;
+    if (sansDiner > 0) alertes.push(`${sansDiner} soir${sansDiner > 1 ? 's' : ''} sans dîner.`);
+    if (sansMidi > 0) alertes.push(`${sansMidi} jour${sansMidi > 1 ? 's' : ''} sans midi.`);
+  }
   const U = usages({ plats: [...c.plats, ...midis, ...rechanges] });
   const hors = c.articles.filter(a => !(U[a.id] > 0)).length;
   if (hors) alertes.push(`${hors} article${hors > 1 ? 's' : ''} hors menu : visible${hors > 1 ? 's' : ''} seulement dans les promos.`);

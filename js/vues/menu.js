@@ -1,12 +1,13 @@
 // L'accueil : le prochain repas en grand, puis la suite de la semaine.
 import { etat } from '../store.js';
+import { prefs } from '../prefs.js';
 import {
   enseigne, periodeSemaine, semaineFinie, repasGardes, dinersGardes, diners, midisActifs, avecMidis, compter, repartir, jourDe, moitie,
   estMidi, estCuisine, estRetire, contientInterdit, prixAssiette, alerteFragile, limiteFragiles, totauxListe, depassement,
-  midisAProposer, ajoutMidis, ajouterMidis, midisPlusTard, platDeLaSemaine,
+  midisSemaine, ajouterMidis, reglerMidis, platDeLaSemaine,
 } from '../magasin.js';
 import { ceJour, lendemain, nomDuJour, jourAbrege } from '../dates.js';
-import { entete, titre2, tag, bande } from '../pieces.js';
+import { entete, titre2, tag, bande, segments } from '../pieces.js';
 import { icone } from '../icones.js';
 import { imagePlat } from '../photos.js';
 import { texteContient } from '../mots.js';
@@ -33,7 +34,6 @@ export function menu(el, ctx) {
   const T = totauxListe();
   const { grand, suite, passes } = repartir();
   const gardes = suite.filter(p => !estRetire(p)).length;
-  const midis = midisAProposer();
   const exemple = etat.semaine.contenu.exemple;
   const G = repasGardes();
   const moyenne = G.length ? G.reduce((x, p) => x + prixAssiette(p), 0) / G.length : 0;
@@ -46,12 +46,12 @@ export function menu(el, ctx) {
         sous: etat.user ? '' : `<p class="sub">${esc(`${compter(G.length)} construits avec les promos de la semaine, à ${euros(moyenne)} par personne en moyenne.`)}</p>`,
       })}
       ${bande(T, `${compter(G.length)} · ${pers(etat.liste.personnes)}`, budget())}
+      ${choixMidis()}
       ${avecMidis() ? grille(grand) : frise()}
       ${grand ? enGrand(grand) : ''}
     </div>
     <div class="pile">
       ${suite.length ? section(grand ? 'La suite' : 'À venir', gardes ? compter(gardes) : '', suite) : ''}
-      ${midis.length ? invitation(midis) : ''}
       ${passes.length ? section('Déjà passés', '', passes) : ''}
       ${exemple ? `<p class="note avec-ico">${icone('info', 16)}Démonstration${NB}: prix fictifs</p>` : ''}
       <a class="btn" href="liste">${icone('panier', 20)}Liste de courses · ${pluriel(T.articles, 'article')}</a>
@@ -66,8 +66,10 @@ export function menu(el, ctx) {
     if (b.dataset.repas) ouvrirRepas(platDeLaSemaine(b.dataset.repas));
     else if ('partage' in b.dataset) ouvrirPartage();
     else if ('budget' in b.dataset) ouvrirBudget();
-    else if (b.dataset.midis === 'oui') { ajouterMidis(); ctx.rerendre(); scrollTo({ top: 0, behavior: 'smooth' }); }
-    else if (b.dataset.midis) { midisPlusTard(); ctx.rerendre(); }
+    else if (b.dataset.segment === 'midis' && (b.dataset.v === 'oui') !== prefs.midis) {
+      if (prefs.midis) reglerMidis(false); else ajouterMidis();
+      ctx.rerendre();
+    }
   };
   return undefined;
 }
@@ -176,21 +178,9 @@ function parJours(plats) {
   }).join('');
 }
 
-/** « Et le midi ? » : l'option, proposée une fois ou deux. */
-function invitation(midis) {
-  const { rapides, montant } = ajoutMidis();
-  const un = midis.length === 1;
-  const effet = montant > 0.005
-    ? `Pour ${etat.liste.personnes}, ${un ? 'il ajoute' : 'ils ajoutent'} ${euros(montant)} à ta liste.`
-    : `Pour ${etat.liste.personnes}, ${un ? 'il ne coûte' : 'ils ne coûtent'} rien de plus${NB}: tout est déjà sur ta liste.`;
-  return `<section class="invite">
-    <div class="invite-h"><span class="empile">${midis.slice(0, 5).map(p => imagePlat(p, { classe: 'v44' })).join('')}</span>${tag(`dès ${parPersonne(Math.min(...midis.map(prixAssiette)))}`, 'penche')}</div>
-    <h2>Et le midi${NB}?</h2>
-    <p>${esc(`${pluriel(midis.length, 'plat')}${rapides ? (un ? ' rapide' : ' rapides') : ''} cette semaine, ${un ? 'fait' : 'faits'} avec les mêmes promos. ${effet}`)}</p>
-    <div class="invite-b"><button type="button" class="btn petit" data-midis="oui" data-k="midis">${icone('plus', 18, { trait: 2.6 })}Ajouter les midis</button>
-      <button type="button" class="lien" data-midis="non">Plus tard</button></div>
-    <p class="note">Tu peux aussi l’allumer dans Profil, Réglages.</p></section>`;
-}
+/** Les soirs seulement, ou les midis aussi : le choix reste en vue tant que la semaine a des midis. */
+const choixMidis = () => (midisSemaine().length
+  ? segments('midis', [['non', 'Soirs'], ['oui', 'Midis et soirs']], prefs.midis ? 'oui' : 'non', 'Quels repas ?') : '');
 
 export const inviter = () => `<section class="inviter"><h2>Crée ton compte gratuit</h2>
   <p>Retrouve ta liste sur tous tes appareils, garde tes recettes préférées et suis ce que tu économises.</p>
