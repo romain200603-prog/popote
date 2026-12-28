@@ -27,7 +27,6 @@ const VIDES = {
   toucheVue: false,      // la personne sait qu'on avance en touchant la page
   midis: false,          // prévoir aussi les midis
   joursMidis: null,      // jours de midi voulus (0 dimanche … 6 samedi) ; null : tous
-  refusMidis: 0,         // semaines où la carte « Et le midi ? » a été remise à plus tard
   signalerPrix: true,    // un prix corrigé est aussi signalé à PopoteMenu
   magasin: '',           // ville ou code postal écrit dans le dernier signalement de prix
 };
