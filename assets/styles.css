@@ -755,8 +755,8 @@ h2.cui-g { margin-top: 14px }
 .pro-n small { font-size: 14px; color: var(--mut) }
 /* Des morceaux séparés d'un point, qui disparaît en début de ligne */
 .morceaux { display: flex; flex-wrap: wrap; overflow: hidden }
-.morceaux > * { margin: 0 .9em 0 -.9em }
-.morceaux > *::before { content: '·'; display: inline-block; width: .9em; text-align: center; font-weight: 400; color: var(--mut) }
+.morceaux > * { position: relative; margin: 0 .9em 0 -.9em; padding-left: .9em }
+.morceaux > *::before { content: '·'; position: absolute; left: 0; width: .9em; text-align: center; font-weight: 400; color: var(--mut) }
 .pro-n .vert, .pro-n .saison { font-weight: 600 }
 .pro-n .saison { font-size: 13px; color: var(--grn); font-weight: 600; display: inline-flex; align-items: center; gap: 3px }
 .pro-p { display: grid; justify-items: end; gap: 2px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; flex: none }
